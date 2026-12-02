@@ -48,7 +48,7 @@ public final class FreecamController extends Module {
       this.add(new dev.nightfall.module.setting.BoolSetting("Maus Y-Achse umkehren", false));
 
    public FreecamController() {
-      super("Freecam", "Loest die Kamera vom Spielerkoerper und bewegt sie frei durch die Welt.", Category.MOVEMENT);
+      super("Freecam", "Loest die Kamera vom Spielerkoerper und bewegt sie frei durch die Welt.", Category.VISUALS);
    }
 
    public static boolean isActive() {
@@ -179,6 +179,7 @@ public final class FreecamController extends Module {
       if (mc.field_1692 != cam) {
          mc.field_1692 = cam;
       }
+
       // The camera entity is only a client-side render proxy. It never controls
       // the real player's collision box, so camera movement remains noclip.
       previousCamX = camX;
@@ -208,9 +209,6 @@ public final class FreecamController extends Module {
       lastMouseY = cursorY[0];
       mouseInitialized = true;
 
-      // Read movement directly from GLFW instead of mutating Minecraft KeyBinding
-      // states. This prevents a pressed key from being cancelled for a tick and
-      // makes Freecam movement respond immediately like spectator movement.
       boolean forward = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_W) == GLFW.GLFW_PRESS;
       boolean back = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_S) == GLFW.GLFW_PRESS;
       boolean left = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_A) == GLFW.GLFW_PRESS;
@@ -223,8 +221,6 @@ public final class FreecamController extends Module {
       if (mc.field_1755 == null) {
          double yawR = Math.toRadians(cam.method_36454());
 
-         // Creative-style camera movement: WASD is always horizontal and
-         // follows yaw only. Looking up/down never tilts forward movement.
          class_243 forwardVec = new class_243(-Math.sin(yawR), 0.0, Math.cos(yawR));
          class_243 rightVec = new class_243(Math.cos(yawR), 0.0, Math.sin(yawR));
 
@@ -241,8 +237,6 @@ public final class FreecamController extends Module {
          ? move.method_1029().method_1021(speedValue)
          : class_243.field_1353;
 
-      // Apply input immediately: no acceleration tail, no delayed start and
-      // no continued drift after the movement key is released.
       velX = step.field_1352;
       velY = step.field_1351;
       velZ = step.field_1350;
@@ -251,6 +245,8 @@ public final class FreecamController extends Module {
       camZ += velZ;
       cam.method_5814(camX, camY - eyeOffset, camZ);
 
+      // Keep the actual player exactly at the position and rotation from the
+      // moment Freecam was enabled. The camera is the only object that moves.
       if (mc.field_1724.method_73189().method_1025(playerStart) > 1.0E-8) {
          mc.field_1724.method_33574(playerStart);
       }
