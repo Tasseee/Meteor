@@ -8,6 +8,7 @@ import net.minecraft.class_1531;
 import net.minecraft.class_243;
 import net.minecraft.class_332;
 import net.minecraft.class_310;
+import net.minecraft.class_304;
 import net.minecraft.class_3532;
 import net.minecraft.class_638;
 import org.lwjgl.glfw.GLFW;
@@ -139,6 +140,7 @@ public final class FreecamController extends Module {
       class_310 mc = class_310.method_1551();
       active = false;
       mouseInitialized = false;
+      class_304.method_1424();
       velX = velY = velZ = 0.0;
       cam = null;
       camWorld = null;
