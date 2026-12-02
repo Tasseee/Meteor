@@ -18,6 +18,7 @@ import dev.nightfall.render.GhostSkinFeatureRenderer;
 import dev.nightfall.render.GlassChamsFeatureRenderer;
 import dev.nightfall.render.GlassChamsItemRenderer;
 import dev.nightfall.render.ItemGlowRenderer;
+import dev.nightfall.render.BowPredictionRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import dev.nightfall.render.SkyVisualRenderer;
 import dev.nightfall.scanner.WaypointManager;
@@ -64,6 +65,7 @@ public class Nightfall implements ClientModInitializer {
       ChinaHatRenderer.register();
       PlayerAuraRenderer.register();
       KillEffectRenderer.register();
+      BowPredictionRenderer.register();
       WorldRenderEvents.AFTER_ENTITIES.register(ModuleManager::renderWorld);
       ClientLifecycleEvents.CLIENT_STARTED.register((client) -> SeedCracker.syncState());
       ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
