@@ -24,7 +24,6 @@ public final class FreecamController extends Module {
    private static double velX, velY, velZ;
    private static double eyeOffset;
 
-   private class_243 playerStart = class_243.field_1353;
    private float savedYaw;
    private float savedPitch;
 
@@ -103,7 +102,6 @@ public final class FreecamController extends Module {
       } catch (Throwable ignored) {
       }
 
-      playerStart = mc.field_1724.method_73189();
       savedYaw = mc.field_1724.method_36454();
       savedPitch = mc.field_1724.method_36455();
 
@@ -139,18 +137,13 @@ public final class FreecamController extends Module {
 
    public void disableFreecam() {
       class_310 mc = class_310.method_1551();
-      boolean wasActive = active;
       active = false;
       mouseInitialized = false;
       velX = velY = velZ = 0.0;
       cam = null;
       camWorld = null;
 
-      if (wasActive && mc.field_1724 != null) {
-         mc.field_1724.method_33574(playerStart);
-         mc.field_1724.method_18799(class_243.field_1353);
-         mc.field_1724.method_36456(savedYaw);
-         mc.field_1724.method_36457(savedPitch);
+      if (mc.field_1724 != null) {
          mc.field_1692 = mc.field_1724;
       }
    }
@@ -245,14 +238,8 @@ public final class FreecamController extends Module {
       camZ += velZ;
       cam.method_5814(camX, camY - eyeOffset, camZ);
 
-      // Keep the actual player exactly at the position and rotation from the
-      // moment Freecam was enabled. The camera is the only object that moves.
-      if (mc.field_1724.method_73189().method_1025(playerStart) > 1.0E-8) {
-         mc.field_1724.method_33574(playerStart);
-      }
-      mc.field_1724.method_18799(class_243.field_1353);
-      mc.field_1724.method_36456(savedYaw);
-      mc.field_1724.method_36457(savedPitch);
+      // The real player keeps receiving the normal Minecraft tick here.
+      // Do not teleport, zero velocity, or overwrite player rotation.
    }
 
    @Override

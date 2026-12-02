@@ -8,7 +8,6 @@ import net.minecraft.class_1657;
 import net.minecraft.class_1792;
 import net.minecraft.class_1802;
 import net.minecraft.class_2338;
-import net.minecraft.class_2350;
 import net.minecraft.class_239;
 import net.minecraft.class_239.class_240;
 import net.minecraft.class_243;
@@ -88,7 +87,8 @@ public final class AutoMLG extends Module {
                this.savedYaw = player.method_36454();
                this.savedPitch = player.method_36455();
                this.savedSlot = player.method_31548().method_67532();
-               player.method_36457(-90.0F);
+               player.method_36457(90.0F);
+               player.method_31548().method_61496(waterSlot);
             }
          }
 
@@ -134,7 +134,7 @@ public final class AutoMLG extends Module {
       player.method_31548().method_61496(waterSlot);
 
       class_243 hitPos = blockHit.method_17784();
-      class_3965 placeHit = new class_3965(hitPos, class_2350.field_11036, support, false);
+      class_3965 placeHit = new class_3965(hitPos, blockHit.method_17780(), support, false);
 
       boolean accepted = mc.field_1761.method_2896(mc.field_1724, class_1268.field_5808, placeHit).method_23665();
       if (accepted) {
