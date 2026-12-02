@@ -4,7 +4,6 @@ import dev.nightfall.module.Category;
 import dev.nightfall.module.Module;
 import dev.nightfall.module.setting.NumberSetting;
 import net.minecraft.class_1268;
-import net.minecraft.class_1297;
 import net.minecraft.class_1657;
 import net.minecraft.class_1792;
 import net.minecraft.class_1802;
@@ -137,9 +136,9 @@ public final class AutoMLG extends Module {
       class_243 hitPos = blockHit.method_17784();
       class_3965 placeHit = new class_3965(hitPos, class_2350.field_11036, support, false);
 
-      boolean accepted = mc.field_1761.method_2896(player, class_1268.field_5808, placeHit).method_23665();
+      boolean accepted = mc.field_1761.method_2896(mc.field_1724, class_1268.field_5808, placeHit).method_23665();
       if (accepted) {
-         player.method_6104(class_1268.field_5808);
+         mc.field_1724.method_6104(class_1268.field_5808);
          this.restoreViewAndSlot();
          this.resetState();
       }
