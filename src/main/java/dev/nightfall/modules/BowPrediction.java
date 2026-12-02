@@ -12,15 +12,13 @@ public final class BowPrediction extends Module {
 
    public boolean isBowDrawn() {
       class_746 player = mc.field_1724;
-      if (player == null || !player.method_6047().method_7909().toString().toLowerCase().contains("bow")) {
-         return false;
-      }
-      return player.method_6047().method_7907() > 0;
+      return player != null
+         && !player.method_6047().method_7960()
+         && player.method_6047().method_7909().toString().toLowerCase().contains("bow");
    }
 
    public class_243 start() {
-      class_746 player = mc.field_1724;
-      return player.method_5836(1.0F);
+      return mc.field_1724.method_5836(1.0F);
    }
 
    public class_243 direction() {
