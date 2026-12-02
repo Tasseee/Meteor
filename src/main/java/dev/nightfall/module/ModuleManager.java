@@ -121,7 +121,6 @@ import dev.nightfall.modules.WaypointHud;
 import dev.nightfall.modules.Waypoints;
 import dev.nightfall.modules.WeaponAnimations;
 import dev.nightfall.modules.WorldLyrics;
-import dev.nightfall.modules.BowPrediction;
 import dev.nightfall.util.Projection;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -221,7 +220,6 @@ public final class ModuleManager {
       MODULES.add(new GhostSkin());
       MODULES.add(new GUITheme());
       MODULES.add(new CustomCrosshair());
-      MODULES.add(new BowPrediction());
       MODULES.add(new SpawnerEsp());
       MODULES.add(new BeaconFinder());
       MODULES.add(new ChunkEsp());
@@ -310,6 +308,7 @@ public final class ModuleManager {
       if (mc.method_22683() != null) {
          long h = mc.method_22683().method_4490();
          for (Module m : MODULES) {
+            if (FreecamController.isActive() && !(m instanceof FreecamController)) continue;
             if (isSafeModeActive() && !(m instanceof SafeMode)) continue;
             int k = m.getKey();
             if (k >= 0 && k <= 348) {

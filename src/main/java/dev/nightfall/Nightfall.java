@@ -11,6 +11,7 @@ import dev.nightfall.modules.AutoTpa;
 import dev.nightfall.modules.BaseFinder;
 import dev.nightfall.modules.Atmosphere;
 import dev.nightfall.modules.SeedCracker;
+import dev.nightfall.modules.FreecamController;
 import dev.nightfall.render.KillEffectRenderer;
 import dev.nightfall.render.ChinaHatRenderer;
 import dev.nightfall.render.PlayerAuraRenderer;
@@ -18,7 +19,6 @@ import dev.nightfall.render.GhostSkinFeatureRenderer;
 import dev.nightfall.render.GlassChamsFeatureRenderer;
 import dev.nightfall.render.GlassChamsItemRenderer;
 import dev.nightfall.render.ItemGlowRenderer;
-import dev.nightfall.render.BowPredictionRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import dev.nightfall.render.SkyVisualRenderer;
 import dev.nightfall.scanner.WaypointManager;
@@ -65,7 +65,6 @@ public class Nightfall implements ClientModInitializer {
       ChinaHatRenderer.register();
       PlayerAuraRenderer.register();
       KillEffectRenderer.register();
-      BowPredictionRenderer.register();
       WorldRenderEvents.AFTER_ENTITIES.register(ModuleManager::renderWorld);
       ClientLifecycleEvents.CLIENT_STARTED.register((client) -> SeedCracker.syncState());
       ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
@@ -111,9 +110,10 @@ public class Nightfall implements ClientModInitializer {
       );
       if (mc.method_22683() != null) {
          long h = mc.method_22683().method_4490();
-         boolean g = GLFW.glfwGetKey(h, Config.guiKey) == 1;
-         boolean hu = GLFW.glfwGetKey(h, Config.hudKey) == 1;
-         boolean m = GLFW.glfwGetKey(h, Config.mapKey) == 1;
+         boolean freecam = FreecamController.isActive();
+         boolean g = !freecam && GLFW.glfwGetKey(h, Config.guiKey) == 1;
+         boolean hu = !freecam && GLFW.glfwGetKey(h, Config.hudKey) == 1;
+         boolean m = !freecam && GLFW.glfwGetKey(h, Config.mapKey) == 1;
          if (mc.field_1755 == null && mc.field_1724 != null) {
             if (g && !this.prevGui) {
                open(mc, new NightfallGuiScreen());
