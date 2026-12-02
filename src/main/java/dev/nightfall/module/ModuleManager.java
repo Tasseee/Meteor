@@ -15,6 +15,7 @@ import dev.nightfall.modules.AutoFarm;
 import dev.nightfall.modules.AutoFish;
 import dev.nightfall.modules.AutoGap;
 import dev.nightfall.modules.AutoPvp;
+import dev.nightfall.modules.AutoPvpSmpFighter;
 import dev.nightfall.modules.DTap;
 import dev.nightfall.modules.AutoReconnect;
 import dev.nightfall.modules.AutoRtp;
