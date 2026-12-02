@@ -121,6 +121,7 @@ import dev.nightfall.modules.WaypointHud;
 import dev.nightfall.modules.Waypoints;
 import dev.nightfall.modules.WeaponAnimations;
 import dev.nightfall.modules.WorldLyrics;
+import dev.nightfall.modules.BowPrediction;
 import dev.nightfall.util.Projection;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -141,8 +142,7 @@ public final class ModuleManager {
    private static boolean safeModeTransition;
    public static int errorCount;
 
-   private ModuleManager() {
-   }
+   private ModuleManager() {}
 
    public static void init() {
       setCombatTickProfiling(false);
@@ -221,6 +221,7 @@ public final class ModuleManager {
       MODULES.add(new GhostSkin());
       MODULES.add(new GUITheme());
       MODULES.add(new CustomCrosshair());
+      MODULES.add(new BowPrediction());
       MODULES.add(new SpawnerEsp());
       MODULES.add(new BeaconFinder());
       MODULES.add(new ChunkEsp());
@@ -271,73 +272,36 @@ public final class ModuleManager {
    }
 
    public static boolean isSafeModeActive() {
-      for (Module m : MODULES) {
-         if (m instanceof SafeMode) {
-            return m.isEnabled();
-         }
-      }
+      for (Module m : MODULES) if (m instanceof SafeMode) return m.isEnabled();
       return false;
    }
 
-   public static boolean isSafeModeTransition() {
-      return safeModeTransition;
-   }
-
-   public static void setSafeModeTransition(boolean value) {
-      safeModeTransition = value;
-   }
-
-   public static List<Module> all() {
-      return Collections.unmodifiableList(MODULES);
-   }
+   public static boolean isSafeModeTransition() { return safeModeTransition; }
+   public static void setSafeModeTransition(boolean value) { safeModeTransition = value; }
+   public static List<Module> all() { return Collections.unmodifiableList(MODULES); }
 
    public static List<Module> byCategory(Category c) {
       List<Module> out = new ArrayList<>();
-
-      for (Module m : MODULES) {
-         if (m.getCategory() == c) {
-            out.add(m);
-         }
-      }
-
+      for (Module m : MODULES) if (m.getCategory() == c) out.add(m);
       return out;
    }
 
    public static List<HudModule> hudElements() {
       List<HudModule> out = new ArrayList<>();
-
-      for (Module m : MODULES) {
-         if (m instanceof HudModule hm) {
-            out.add(hm);
-         }
-      }
-
+      for (Module m : MODULES) if (m instanceof HudModule hm) out.add(hm);
       return out;
    }
 
    public static <T extends Module> T get(Class<T> cls) {
-      for (Module m : MODULES) {
-         if (m.getClass() == cls) {
-            return (T)m;
-         }
-      }
-
+      for (Module m : MODULES) if (m.getClass() == cls) return (T)m;
       throw new IllegalStateException("Modul nicht registriert: " + cls.getSimpleName());
    }
 
    public static String assignKey(Module m, int key) {
       if (key >= 0) {
-         if (key == Config.guiKey || key == Config.hudKey || key == Config.mapKey) {
-            return "Taste ist bereits fuer GUI/HUD/Karte belegt";
-         }
-
-         for (Module o : MODULES) {
-            if (o != m && o.getKey() == key) {
-               return "Taste bereits belegt von " + o.getName();
-            }
-         }
+         if (key == Config.guiKey || key == Config.hudKey || key == Config.mapKey) return "Taste ist bereits fuer GUI/HUD/Karte belegt";
+         for (Module o : MODULES) if (o != m && o.getKey() == key) return "Taste bereits belegt von " + o.getName();
       }
-
       m.setKey(key);
       return null;
    }
@@ -345,19 +309,12 @@ public final class ModuleManager {
    public static void pollKeys(class_310 mc) {
       if (mc.method_22683() != null) {
          long h = mc.method_22683().method_4490();
-
          for (Module m : MODULES) {
-            if (isSafeModeActive() && !(m instanceof SafeMode)) {
-               continue;
-            }
-
+            if (isSafeModeActive() && !(m instanceof SafeMode)) continue;
             int k = m.getKey();
             if (k >= 0 && k <= 348) {
                boolean d = GLFW.glfwGetKey(h, k) == 1;
-               if (d && !KEY_DOWN[k] && mc.field_1755 == null && mc.field_1724 != null) {
-                  m.toggle();
-               }
-
+               if (d && !KEY_DOWN[k] && mc.field_1755 == null && mc.field_1724 != null) m.toggle();
                KEY_DOWN[k] = d;
             }
          }
@@ -367,12 +324,8 @@ public final class ModuleManager {
    public static void onWorldLeave() {
       StaffPresence.reset();
       for (Module m : MODULES) {
-         try {
-            m.onWorldLeave();
-         } catch (Throwable var3) {
-            Nightfall.LOGGER.error("Fehler beim Zuruecksetzen von Modul {}",
-               m.getName(), var3);
-         }
+         try { m.onWorldLeave(); }
+         catch (Throwable var3) { Nightfall.LOGGER.error("Fehler beim Zuruecksetzen von Modul {}", m.getName(), var3); }
       }
    }
 
@@ -402,9 +355,7 @@ public final class ModuleManager {
       return index < 0 ? 0L : COMBAT_TICK_MAX_NANOS[index] / 1_000L;
    }
 
-   public static boolean isCombatTickProfiling() {
-      return combatTickProfiling;
-   }
+   public static boolean isCombatTickProfiling() { return combatTickProfiling; }
 
    private static int combatProfileIndex(String moduleName) {
       if (moduleName == null) return -1;
@@ -436,16 +387,13 @@ public final class ModuleManager {
             if (m.isEnabled()) {
                int profileIndex = combatTickProfiling ? combatProfileIndex(m.getName()) : -1;
                long startedAt = profileIndex >= 0 ? System.nanoTime() : 0L;
-               try {
-                  m.onTick();
-               } catch (Throwable var4) {
+               try { m.onTick(); }
+               catch (Throwable var4) {
                   Nightfall.LOGGER.error("Fehler in Modul {} - Modul wird deaktiviert", m.getName(), var4);
                   errorCount++;
                   m.setEnabled(false);
                } finally {
-                  if (profileIndex >= 0) {
-                     recordCombatTick(profileIndex, Math.max(0L, System.nanoTime() - startedAt));
-                  }
+                  if (profileIndex >= 0) recordCombatTick(profileIndex, Math.max(0L, System.nanoTime() - startedAt));
                }
             }
          }
@@ -460,12 +408,10 @@ public final class ModuleManager {
       class_310 mc = class_310.method_1551();
       Projection.update(mc, tickDelta, ctx.method_51421(), ctx.method_51443());
       EspBase.drawn = 0;
-
       for (Module m : MODULES) {
          if (m.isEnabled()) {
-            try {
-               m.renderHud(ctx);
-            } catch (Throwable var6) {
+            try { m.renderHud(ctx); }
+            catch (Throwable var6) {
                Nightfall.LOGGER.error("Render-Fehler in Modul {} - Modul wird deaktiviert", m.getName(), var6);
                errorCount++;
                m.setEnabled(false);
