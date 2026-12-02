@@ -25,7 +25,8 @@
     "PrivatPlayerListMixin",
     "PrivatPlayerRendererMixin",
     "FreeLookMouseMixin",
-    "PrivatScoreboardMixin"
+    "PrivatScoreboardMixin",
+    "FreecamPlayerMovementMixin"
   ],
   "injectors": {
     "defaultRequire": 1
