@@ -255,6 +255,7 @@ public final class ModuleManager {
       MODULES.add(new Minimap());
       MODULES.add(new ScannerHud());
       MODULES.add(new CombatStatusHud());
+      MODULES.add(new AutoPvpSmpFighter());
       MODULES.add(new ArmorHud());
       MODULES.add(new CooldownHud());
       MODULES.add(new LowHealthWarning());
