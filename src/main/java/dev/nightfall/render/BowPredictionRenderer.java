@@ -5,11 +5,15 @@ import dev.nightfall.modules.BowPrediction;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.class_12249;
+import net.minecraft.class_239;
+import net.minecraft.class_243;
 import net.minecraft.class_310;
+import net.minecraft.class_3959;
+import net.minecraft.class_3959.class_242;
+import net.minecraft.class_3959.class_3960;
 import net.minecraft.class_4184;
 import net.minecraft.class_4587;
 import net.minecraft.class_4588;
-import net.minecraft.class_243;
 import org.joml.Matrix4f;
 
 public final class BowPredictionRenderer {
@@ -58,22 +62,18 @@ public final class BowPredictionRenderer {
                half, 0.56F, 0.18F, 1.0F, Math.max(0.10F, 0.85F - i * 0.009F));
 
             class_243 next = pos.method_1019(velocity);
-            class_243 movement = next.method_1023(pos);
 
-            if (mc.field_1687.method_17742(new net.minecraft.class_3959(
+            if (mc.field_1687.method_17742(new class_3959(
                pos, next,
-               net.minecraft.class_3959.class_3960.field_17558,
-               net.minecraft.class_3959.class_242.field_1348,
+               class_3960.field_17558,
+               class_242.field_1348,
                mc.field_1724
-            )).method_17783() != net.minecraft.class_239.class_240.field_1333) {
+            )).method_17783() != class_239.class_240.field_1333) {
                break;
             }
 
             pos = next;
             velocity = velocity.method_1021(0.99).method_1019(new class_243(0.0, -0.05, 0.0));
-            if (movement.method_1026() < 0.0001) {
-               break;
-            }
          }
       } finally {
          matrices.method_22909();
