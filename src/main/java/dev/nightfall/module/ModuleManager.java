@@ -8,6 +8,7 @@ import dev.nightfall.modules.AntiVanishHints;
 import dev.nightfall.modules.ArmorHud;
 import dev.nightfall.modules.Atmosphere;
 import dev.nightfall.modules.AutoAnchor;
+import dev.nightfall.modules.AutoMLG;
 import dev.nightfall.modules.AutoBreed;
 import dev.nightfall.modules.AutoCraftPlanner;
 import dev.nightfall.modules.AutoFarm;
@@ -165,6 +166,7 @@ public final class ModuleManager {
       MODULES.add(new Hitbox());
       MODULES.add(new AutoTotem());
       MODULES.add(new AutoGap());
+      MODULES.add(new AutoMLG());
       MODULES.add(new Fly());
       MODULES.add(new ElytraFly());
       MODULES.add(new ElyMaceTest());
