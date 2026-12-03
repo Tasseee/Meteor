@@ -16,19 +16,19 @@ import net.minecraft.class_2561;
  * recipient after a supported server's balance command has been answered.
  */
 public final class AutoPay extends Module {
-   private static final String AMOUNT = "([0-9][0-9,]*(?:\\\\.[0-9]{1,2})?)";
+   private static final String AMOUNT = "([0-9][0-9,]*(?:\\.[0-9]{1,2})?)";
    private static final Pattern[] BALANCE_PATTERNS = new Pattern[] {
       // Standard server output: "Balance: $1,234.56" / "Money: 500"
-      Pattern.compile("(?i)\\\\b(?:balance|money|guthaben|kontostand)\\\\b[^0-9$€]{0,48}[$€]?\\\\s*" + AMOUNT),
+      Pattern.compile("(?i)\\b(?:balance|money|guthaben|kontostand)\\b[^0-9$€]{0,48}[$€]?\\s*" + AMOUNT),
       // Player-labelled output: "Steve's money: $500" / "Steve money is 500"
-      Pattern.compile("(?i)\\\\b[A-Za-z0-9_]{1,16}(?:['’]s|s')\\\\s+(?:current\\\\s+)?(?:money|balance|guthaben|kontostand)\\\\b\\\\s*(?:(?:is|equals)\\\\s*)?[:=]?\\\\s*[$€]?\\\\s*" + AMOUNT),
-      Pattern.compile("(?i)\\\\b[A-Za-z0-9_]{1,16}\\\\s+(?:money|balance|guthaben|kontostand)\\\\b\\\\s*(?:(?:is|equals)\\\\s*)?[:=]?\\\\s*[$€]?\\\\s*" + AMOUNT),
+      Pattern.compile("(?i)\\b[A-Za-z0-9_]{1,16}(?:['’]s|s')\\s+(?:current\\s+)?(?:money|balance|guthaben|kontostand)\\b\\s*(?:(?:is|equals)\\s*)?[:=]?\\s*[$€]?\\s*" + AMOUNT),
+      Pattern.compile("(?i)\\b[A-Za-z0-9_]{1,16}\\s+(?:money|balance|guthaben|kontostand)\\b\\s*(?:(?:is|equals)\\s*)?[:=]?\\s*[$€]?\\s*" + AMOUNT),
       // Named balance output: "Money of Steve: 500" / "Balance for Steve = 500"
-      Pattern.compile("(?i)\\\\b(?:money|balance|guthaben|kontostand)\\\\s+(?:of|for|von|für)\\\\s+[A-Za-z0-9_]{1,16}\\\\s*(?:is|:|=)?\\\\s*[$€]?\\\\s*" + AMOUNT),
+      Pattern.compile("(?i)\\b(?:money|balance|guthaben|kontostand)\\s+(?:of|for|von|für)\\s+[A-Za-z0-9_]{1,16}\\s*(?:is|:|=)?\\s*[$€]?\\s*" + AMOUNT),
       // Account-style output: "Your wallet contains $500" / "Your account: 500"
-      Pattern.compile("(?i)\\\\b(?:your|dein)\\\\s+(?:wallet|account|konto|purse)\\\\b[^0-9$€]{0,32}[$€]?\\\\s*" + AMOUNT),
-      // Common command reply: "You have $500" / "Du hast 500 €"
-      Pattern.compile("(?i)\\\\b(?:you|du)\\\\s+(?:currently\\\\s+|derzeit\\\\s+)?(?:have|hast)\\\\s+[$€]\\\\s*" + AMOUNT)
+      Pattern.compile("(?i)\\b(?:your|dein)\\s+(?:wallet|account|konto|purse)\\b[^0-9$€]{0,32}[$€]?\\s*" + AMOUNT),
+      // Common command reply: "You have $500"
+      Pattern.compile("(?i)\\b(?:you|du)\\s+(?:currently\\s+|derzeit\\s+)?(?:have|hast)\\s+[$€]\\s*" + AMOUNT)
    };
 
    private final NumberSetting reserve = this.add(new NumberSetting("Restguthaben ($)", 67.01, 0.0, 1000000.0, 0.01));
