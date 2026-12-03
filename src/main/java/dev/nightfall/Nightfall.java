@@ -8,6 +8,7 @@ import dev.nightfall.module.ModuleManager;
 import dev.nightfall.modules.AntiCheatMonitor;
 import dev.nightfall.modules.AutoReconnect;
 import dev.nightfall.modules.AutoPay;
+import dev.nightfall.modules.DiscordCoords;
 import dev.nightfall.modules.AutoTpa;
 import dev.nightfall.modules.BaseFinder;
 import dev.nightfall.modules.FakeName;
@@ -93,6 +94,7 @@ public class Nightfall implements ClientModInitializer {
          SeedResultListener.resetForNewWorld();
          ModuleManager.get(AutoReconnect.class).onJoined();
          ModuleManager.get(AutoPay.class).onJoined();
+         ModuleManager.get(DiscordCoords.class).onJoined();
       });
       ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(handler, client) -> {
          ModuleManager.get(AutoReconnect.class).onDisconnected(client.method_1558());
