@@ -102,7 +102,7 @@ public class Nightfall implements ClientModInitializer {
          ModuleUsageStats.save();
       });
       ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) ->
-         ModuleManager.get(AutoPay.class).onMessage(message.getString())
+         overlay || ModuleManager.get(AutoPay.class).onMessage(message.getString())
       );
       ClientReceiveMessageEvents.GAME.register((Game)(message, overlay) -> {
          if (!overlay) {
