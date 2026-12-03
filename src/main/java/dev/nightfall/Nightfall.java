@@ -7,6 +7,7 @@ import dev.nightfall.gui.NightfallGuiScreen;
 import dev.nightfall.module.ModuleManager;
 import dev.nightfall.modules.AntiCheatMonitor;
 import dev.nightfall.modules.AutoReconnect;
+import dev.nightfall.modules.AutoPay;
 import dev.nightfall.modules.AutoTpa;
 import dev.nightfall.modules.BaseFinder;
 import dev.nightfall.modules.FakeName;
@@ -91,6 +92,7 @@ public class Nightfall implements ClientModInitializer {
       ClientPlayConnectionEvents.JOIN.register((Join)(handler, sender, client) -> {
          SeedResultListener.resetForNewWorld();
          ModuleManager.get(AutoReconnect.class).onJoined();
+         ModuleManager.get(AutoPay.class).onJoined();
       });
       ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(handler, client) -> {
          ModuleManager.get(AutoReconnect.class).onDisconnected(client.method_1558());
@@ -103,6 +105,7 @@ public class Nightfall implements ClientModInitializer {
          if (!overlay) {
             String raw = message.getString();
             ModuleManager.get(AutoTpa.class).onMessage(raw);
+            ModuleManager.get(AutoPay.class).onMessage(raw);
             ModuleManager.get(AntiCheatMonitor.class).onServerMessage(raw);
          }
       });
