@@ -16,7 +16,7 @@ import net.minecraft.class_2561;
  * recipient after a supported server's balance command has been answered.
  */
 public final class AutoPay extends Module {
-   private static final String AMOUNT = "([0-9][0-9,]*(?:\\.[0-9]{1,2})?)";
+   private static final String AMOUNT = "([0-9][0-9.,]*)";
    private static final Pattern[] BALANCE_PATTERNS = new Pattern[] {
       // Standard server output: "Balance: $1,234.56" / "Money: 500"
       Pattern.compile("(?i)\\b(?:balance|money|guthaben|kontostand)\\b[^0-9$€]{0,48}[$€]?\\s*" + AMOUNT),
