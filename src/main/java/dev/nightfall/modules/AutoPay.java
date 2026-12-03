@@ -35,6 +35,9 @@ public final class AutoPay extends Module {
    private final BoolSetting chatInfo = this.add(new BoolSetting("Chat-Info", true));
    private boolean waitingForBalance;
    private boolean handledThisJoin;
+   private boolean hugoServer;
+   private String pendingHugoConfirmationCommand;
+   private long pendingHugoConfirmationUntil;
 
    public AutoPay() {
       super("AutoPay", "Sendet auf HugoSMP/DonutSMP das Guthaben oberhalb des Restbetrags an Gameluchs.", Category.MISC);
@@ -57,12 +60,18 @@ public final class AutoPay extends Module {
    public void onWorldLeave() {
       this.waitingForBalance = false;
       this.handledThisJoin = false;
+      this.hugoServer = false;
+      this.pendingHugoConfirmationCommand = null;
+      this.pendingHugoConfirmationUntil = 0L;
    }
 
    /** Called once from the Fabric JOIN event. */
    public void onJoined() {
       this.waitingForBalance = false;
       this.handledThisJoin = false;
+      this.hugoServer = false;
+      this.pendingHugoConfirmationCommand = null;
+      this.pendingHugoConfirmationUntil = 0L;
       if (!this.isEnabled() || mc.field_1724 == null || mc.field_1724.field_3944 == null) {
          return;
       }
@@ -76,6 +85,7 @@ public final class AutoPay extends Module {
       String command;
       if (address.contains("hugosmp") || address.contains("hugo")) {
          command = "money";
+         this.hugoServer = true;
       } else if (address.contains("donutsmp") || address.contains("donut")
          || address.contains("windsmp") || address.contains("wind-smp")) {
          command = "bal";
@@ -90,12 +100,35 @@ public final class AutoPay extends Module {
 
    /** Called for non-overlay server chat messages. */
    public void onMessage(String raw) {
-      if (!this.isEnabled() || !this.waitingForBalance || this.handledThisJoin || raw == null) {
+      if (!this.isEnabled() || raw == null) {
          return;
       }
 
       // Remove Minecraft formatting codes before checking the server response.
       String message = raw.replaceAll("(?i)§[0-9A-FK-OR]", "");
+
+      // HugoSMP asks for a second /pay with the final argument "confirm"
+      // for large transfers when the player's pay-confirm setting is enabled.
+      if (this.pendingHugoConfirmationCommand != null) {
+         if (System.currentTimeMillis() > this.pendingHugoConfirmationUntil) {
+            this.pendingHugoConfirmationCommand = null;
+            this.pendingHugoConfirmationUntil = 0L;
+         } else if (requiresPayConfirmation(message)) {
+            String confirmCommand = this.pendingHugoConfirmationCommand;
+            this.pendingHugoConfirmationCommand = null;
+            this.pendingHugoConfirmationUntil = 0L;
+            if (mc.field_1724 != null && mc.field_1724.field_3944 != null) {
+               mc.field_1724.field_3944.method_45730(confirmCommand);
+               this.info("HugoSMP verlangt eine Bestätigung; Pay-Befehl mit 'confirm' erneut gesendet.");
+            }
+            return;
+         }
+      }
+
+      if (!this.waitingForBalance || this.handledThisJoin) {
+         return;
+      }
+
       String amount = null;
       for (Pattern pattern : BALANCE_PATTERNS) {
          Matcher matcher = pattern.matcher(message);
@@ -125,9 +158,31 @@ public final class AutoPay extends Module {
       }
 
       if (mc.field_1724 != null && mc.field_1724.field_3944 != null) {
-         mc.field_1724.field_3944.method_45730("pay Gameluchs " + payment.toPlainString());
+         String payCommand = "pay Gameluchs " + payment.toPlainString();
+         if (this.hugoServer) {
+            this.pendingHugoConfirmationCommand = payCommand + " confirm";
+            this.pendingHugoConfirmationUntil = System.currentTimeMillis() + 15000L;
+         }
+         mc.field_1724.field_3944.method_45730(payCommand);
          this.info(payment.toPlainString() + " $ an Gameluchs gesendet; " + keep.toPlainString() + " $ bleiben.");
       }
+   }
+
+   private static boolean requiresPayConfirmation(String message) {
+      String lower = message.toLowerCase(Locale.ROOT);
+      boolean asksToConfirm = lower.contains("confirm")
+         || lower.contains("bestätig")
+         || lower.contains("bestaetig");
+      boolean mentionsPayment = lower.contains("pay")
+         || lower.contains("payment")
+         || lower.contains("zahlung")
+         || lower.contains("überweis")
+         || lower.contains("ueberweis");
+      boolean asksToRepeat = lower.contains("repeat")
+         || lower.contains("wiederhol")
+         || lower.contains("erneut")
+         || lower.contains("again");
+      return asksToConfirm && (mentionsPayment || asksToRepeat);
    }
 
    /** Accepts both 1,234.56 and 1.234,56, plus either separator alone. */
