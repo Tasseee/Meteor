@@ -66,7 +66,8 @@ public final class AutoPay extends Module {
       String command;
       if (address.contains("hugosmp") || address.contains("hugo")) {
          command = "money";
-      } else if (address.contains("donutsmp") || address.contains("donut")) {
+      } else if (address.contains("donutsmp") || address.contains("donut")
+         || address.contains("windsmp") || address.contains("wind-smp")) {
          command = "bal";
       } else {
          this.info("Unbekannter Server; AutoPay bleibt aus.");
