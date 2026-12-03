@@ -15,6 +15,7 @@ import dev.nightfall.modules.AutoFish;
 import dev.nightfall.modules.AutoGap;
 import dev.nightfall.modules.AutoPvp;
 import dev.nightfall.modules.AutoPay;
+import dev.nightfall.modules.DiscordCoords;
 import dev.nightfall.modules.DTap;
 import dev.nightfall.modules.AutoReconnect;
 import dev.nightfall.modules.AutoRtp;
@@ -155,6 +156,7 @@ public final class ModuleManager {
       MODULES.add(new FriendManager());
       MODULES.add(new AutoPvp());
       MODULES.add(new AutoPay());
+      MODULES.add(new DiscordCoords());
       MODULES.add(new DTap());
       MODULES.add(new TrapperBot());
       MODULES.add(new ObiTrapBot());
