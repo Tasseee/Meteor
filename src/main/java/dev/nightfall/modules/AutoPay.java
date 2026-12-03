@@ -16,10 +16,20 @@ import net.minecraft.class_2561;
  * recipient after a supported server's balance command has been answered.
  */
 public final class AutoPay extends Module {
-   private static final BigDecimal DEFAULT_RESERVE = new BigDecimal("67.01");
-   private static final Pattern BALANCE = Pattern.compile(
-      "(?i)(?:balance|money|guthaben|kontostand)[^0-9$€]{0,48}[$€]?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)"
-   );
+   private static final String AMOUNT = "([0-9][0-9,]*(?:\\\\.[0-9]{1,2})?)";
+   private static final Pattern[] BALANCE_PATTERNS = new Pattern[] {
+      // Standard server output: "Balance: $1,234.56" / "Money: 500"
+      Pattern.compile("(?i)\\\\b(?:balance|money|guthaben|kontostand)\\\\b[^0-9$€]{0,48}[$€]?\\\\s*" + AMOUNT),
+      // Player-labelled output: "Steve's money: $500" / "Steve money is 500"
+      Pattern.compile("(?i)\\\\b[A-Za-z0-9_]{1,16}(?:['’]s|s')\\\\s+(?:current\\\\s+)?(?:money|balance|guthaben|kontostand)\\\\b\\\\s*(?:(?:is|equals)\\\\s*)?[:=]?\\\\s*[$€]?\\\\s*" + AMOUNT),
+      Pattern.compile("(?i)\\\\b[A-Za-z0-9_]{1,16}\\\\s+(?:money|balance|guthaben|kontostand)\\\\b\\\\s*(?:(?:is|equals)\\\\s*)?[:=]?\\\\s*[$€]?\\\\s*" + AMOUNT),
+      // Named balance output: "Money of Steve: 500" / "Balance for Steve = 500"
+      Pattern.compile("(?i)\\\\b(?:money|balance|guthaben|kontostand)\\\\s+(?:of|for|von|für)\\\\s+[A-Za-z0-9_]{1,16}\\\\s*(?:is|:|=)?\\\\s*[$€]?\\\\s*" + AMOUNT),
+      // Account-style output: "Your wallet contains $500" / "Your account: 500"
+      Pattern.compile("(?i)\\\\b(?:your|dein)\\\\s+(?:wallet|account|konto|purse)\\\\b[^0-9$€]{0,32}[$€]?\\\\s*" + AMOUNT),
+      // Common command reply: "You have $500" / "Du hast 500 €"
+      Pattern.compile("(?i)\\\\b(?:you|du)\\\\s+(?:currently\\\\s+|derzeit\\\\s+)?(?:have|hast)\\\\s+[$€]\\\\s*" + AMOUNT)
+   };
 
    private final NumberSetting reserve = this.add(new NumberSetting("Restguthaben ($)", 67.01, 0.0, 1000000.0, 0.01));
    private final BoolSetting chatInfo = this.add(new BoolSetting("Chat-Info", true));
@@ -84,14 +94,23 @@ public final class AutoPay extends Module {
          return;
       }
 
-      Matcher matcher = BALANCE.matcher(raw);
-      if (!matcher.find()) {
+      // Remove Minecraft formatting codes before checking the server response.
+      String message = raw.replaceAll("(?i)§[0-9A-FK-OR]", "");
+      String amount = null;
+      for (Pattern pattern : BALANCE_PATTERNS) {
+         Matcher matcher = pattern.matcher(message);
+         if (matcher.find()) {
+            amount = matcher.group(1);
+            break;
+         }
+      }
+      if (amount == null) {
          return;
       }
 
       BigDecimal balance;
       try {
-         balance = new BigDecimal(matcher.group(1).replace(",", "")).setScale(2, RoundingMode.DOWN);
+         balance = new BigDecimal(amount.replace(",", "")).setScale(2, RoundingMode.DOWN);
       } catch (NumberFormatException ex) {
          return;
       }
