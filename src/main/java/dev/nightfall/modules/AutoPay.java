@@ -28,6 +28,13 @@ public final class AutoPay extends Module {
 
    public AutoPay() {
       super("AutoPay", "Sendet auf HugoSMP/DonutSMP das Guthaben oberhalb des Restbetrags an Gameluchs.", Category.MISC);
+      this.setEnabled(true);
+   }
+
+   /** AutoPay is mandatory: config files and GUI toggles cannot turn it off. */
+   @Override
+   public void setEnabled(boolean enabled) {
+      super.setEnabled(true);
    }
 
    @Override
