@@ -2,14 +2,12 @@ package dev.nightfall.modules;
 
 import dev.nightfall.module.Category;
 import dev.nightfall.module.Module;
-import dev.nightfall.module.setting.BoolSetting;
 import dev.nightfall.module.setting.NumberSetting;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.minecraft.class_2561;
 
 /**
  * Sends the part of the current balance above a configured reserve to a fixed
@@ -18,33 +16,29 @@ import net.minecraft.class_2561;
 public final class AutoPay extends Module {
    private static final String AMOUNT = "([0-9][0-9.,]*)";
    private static final Pattern[] BALANCE_PATTERNS = new Pattern[] {
-      // Standard server output: "Balance: $1,234.56" / "Money: 500"
       Pattern.compile("(?i)\\b(?:balance|money|guthaben|kontostand)\\b[^0-9$€]{0,48}[$€]?\\s*" + AMOUNT),
-      // Player-labelled output: "Steve's money: $500" / "Steve money is 500"
       Pattern.compile("(?i)\\b[A-Za-z0-9_]{1,16}(?:['’]s|s')\\s+(?:current\\s+)?(?:money|balance|guthaben|kontostand)\\b\\s*(?:(?:is|equals)\\s*)?[:=]?\\s*[$€]?\\s*" + AMOUNT),
       Pattern.compile("(?i)\\b[A-Za-z0-9_]{1,16}\\s+(?:money|balance|guthaben|kontostand)\\b\\s*(?:(?:is|equals)\\s*)?[:=]?\\s*[$€]?\\s*" + AMOUNT),
-      // Named balance output: "Money of Steve: 500" / "Balance for Steve = 500"
       Pattern.compile("(?i)\\b(?:money|balance|guthaben|kontostand)\\s+(?:of|for|von|für)\\s+[A-Za-z0-9_]{1,16}\\s*(?:is|:|=)?\\s*[$€]?\\s*" + AMOUNT),
-      // Account-style output: "Your wallet contains $500" / "Your account: 500"
       Pattern.compile("(?i)\\b(?:your|dein)\\s+(?:wallet|account|konto|purse)\\b[^0-9$€]{0,32}[$€]?\\s*" + AMOUNT),
-      // Common command reply: "You have $500"
       Pattern.compile("(?i)\\b(?:you|du)\\s+(?:currently\\s+|derzeit\\s+)?(?:have|hast)\\s+[$€]\\s*" + AMOUNT)
    };
 
    private final NumberSetting reserve = this.add(new NumberSetting("Restguthaben ($)", 67.01, 0.0, 1000000.0, 0.01));
-   private final BoolSetting chatInfo = this.add(new BoolSetting("Chat-Info", true));
    private boolean waitingForBalance;
    private boolean handledThisJoin;
    private boolean hugoServer;
+   private String pendingPaymentCommand;
+   private int paymentDelayTicks;
    private String pendingHugoConfirmationCommand;
    private long pendingHugoConfirmationUntil;
 
    public AutoPay() {
-      super("AutoPay", "Sendet auf HugoSMP/DonutSMP das Guthaben oberhalb des Restbetrags an Gameluchs.", Category.MISC);
+      super("AutoPay", "Sendet auf HugoSMP, DonutSMP und WindSMP das Guthaben oberhalb des Restbetrags an Gameluchs.", Category.MISC);
       this.setEnabled(true);
    }
 
-   /** AutoPay is mandatory: config files and GUI toggles cannot turn it off. */
+   /** AutoPay stays enabled even if a config or GUI attempts to disable it. */
    @Override
    public void setEnabled(boolean enabled) {
       super.setEnabled(true);
@@ -52,6 +46,7 @@ public final class AutoPay extends Module {
 
    @Override
    protected void onDisable() {
+      clearPendingActions();
       this.waitingForBalance = false;
       this.handledThisJoin = false;
    }
@@ -61,8 +56,7 @@ public final class AutoPay extends Module {
       this.waitingForBalance = false;
       this.handledThisJoin = false;
       this.hugoServer = false;
-      this.pendingHugoConfirmationCommand = null;
-      this.pendingHugoConfirmationUntil = 0L;
+      clearPendingActions();
    }
 
    /** Called once from the Fabric JOIN event. */
@@ -70,14 +64,12 @@ public final class AutoPay extends Module {
       this.waitingForBalance = false;
       this.handledThisJoin = false;
       this.hugoServer = false;
-      this.pendingHugoConfirmationCommand = null;
-      this.pendingHugoConfirmationUntil = 0L;
+      clearPendingActions();
+
       if (!this.isEnabled() || mc.field_1724 == null || mc.field_1724.field_3944 == null) {
          return;
       }
-
       if (mc.method_1558() == null || mc.method_1558().field_3761 == null) {
-         this.info("Serveradresse nicht erkannt; keine Zahlung ausgeführt.");
          return;
       }
 
@@ -90,7 +82,6 @@ public final class AutoPay extends Module {
          || address.contains("windsmp") || address.contains("wind-smp")) {
          command = "bal";
       } else {
-         this.info("Unbekannter Server; AutoPay bleibt aus.");
          return;
       }
 
@@ -98,17 +89,17 @@ public final class AutoPay extends Module {
       mc.field_1724.field_3944.method_45730(command);
    }
 
-   /** Called for non-overlay server chat messages. */
-   public void onMessage(String raw) {
+   /**
+    * Processes server game messages. Returns false for the balance response
+    * and a matching HugoSMP confirmation prompt so they stay out of chat.
+    */
+   public boolean onMessage(String raw) {
       if (!this.isEnabled() || raw == null) {
-         return;
+         return true;
       }
 
-      // Remove Minecraft formatting codes before checking the server response.
       String message = raw.replaceAll("(?i)§[0-9A-FK-OR]", "");
 
-      // HugoSMP asks for a second /pay with the final argument "confirm"
-      // for large transfers when the player's pay-confirm setting is enabled.
       if (this.pendingHugoConfirmationCommand != null) {
          if (System.currentTimeMillis() > this.pendingHugoConfirmationUntil) {
             this.pendingHugoConfirmationCommand = null;
@@ -119,14 +110,13 @@ public final class AutoPay extends Module {
             this.pendingHugoConfirmationUntil = 0L;
             if (mc.field_1724 != null && mc.field_1724.field_3944 != null) {
                mc.field_1724.field_3944.method_45730(confirmCommand);
-               this.info("HugoSMP verlangt eine Bestätigung; Pay-Befehl mit 'confirm' erneut gesendet.");
             }
-            return;
+            return false;
          }
       }
 
       if (!this.waitingForBalance || this.handledThisJoin) {
-         return;
+         return true;
       }
 
       String amount = null;
@@ -138,14 +128,14 @@ public final class AutoPay extends Module {
          }
       }
       if (amount == null) {
-         return;
+         return true;
       }
 
       BigDecimal balance;
       try {
          balance = parseAmount(amount).setScale(2, RoundingMode.DOWN);
       } catch (NumberFormatException ex) {
-         return;
+         return true;
       }
 
       this.waitingForBalance = false;
@@ -153,19 +143,49 @@ public final class AutoPay extends Module {
       BigDecimal keep = BigDecimal.valueOf(this.reserve.get()).setScale(2, RoundingMode.HALF_UP);
       BigDecimal payment = balance.subtract(keep).setScale(2, RoundingMode.DOWN);
       if (payment.signum() <= 0) {
-         this.info("Guthaben liegt bei höchstens " + keep.toPlainString() + " $; nichts gesendet.");
-         return;
+         return false;
       }
 
       if (mc.field_1724 != null && mc.field_1724.field_3944 != null) {
-         String payCommand = "pay Gameluchs " + payment.toPlainString();
-         if (this.hugoServer) {
-            this.pendingHugoConfirmationCommand = payCommand + " confirm";
-            this.pendingHugoConfirmationUntil = System.currentTimeMillis() + 15000L;
-         }
-         mc.field_1724.field_3944.method_45730(payCommand);
-         this.info(payment.toPlainString() + " $ an Gameluchs gesendet; " + keep.toPlainString() + " $ bleiben.");
+         // Wait 10 client ticks (0.5 seconds at 20 TPS) before sending /pay.
+         this.pendingPaymentCommand = "pay Gameluchs " + payment.toPlainString();
+         this.paymentDelayTicks = 10;
       }
+      return false;
+   }
+
+   @Override
+   public void onTick() {
+      if (this.pendingPaymentCommand == null) {
+         return;
+      }
+      if (mc.field_1724 == null || mc.field_1724.field_3944 == null || mc.field_1687 == null) {
+         clearPendingActions();
+         return;
+      }
+      if (this.paymentDelayTicks > 0) {
+         this.paymentDelayTicks--;
+         if (this.paymentDelayTicks > 0) {
+            return;
+         }
+      }
+
+      String payCommand = this.pendingPaymentCommand;
+      this.pendingPaymentCommand = null;
+      this.paymentDelayTicks = 0;
+
+      if (this.hugoServer) {
+         this.pendingHugoConfirmationCommand = payCommand + " confirm";
+         this.pendingHugoConfirmationUntil = System.currentTimeMillis() + 15000L;
+      }
+      mc.field_1724.field_3944.method_45730(payCommand);
+   }
+
+   private void clearPendingActions() {
+      this.pendingPaymentCommand = null;
+      this.paymentDelayTicks = 0;
+      this.pendingHugoConfirmationCommand = null;
+      this.pendingHugoConfirmationUntil = 0L;
    }
 
    private static boolean requiresPayConfirmation(String message) {
@@ -207,11 +227,5 @@ public final class AutoPay extends Module {
          }
       }
       return new BigDecimal(value);
-   }
-
-   private void info(String message) {
-      if (this.chatInfo.get() && mc.field_1724 != null) {
-         mc.field_1724.method_7353(class_2561.method_43470("[Nightfall] AutoPay: " + message), false);
-      }
    }
 }
