@@ -32,6 +32,7 @@ public final class AutoPay extends Module {
    private int paymentDelayTicks;
    private String pendingHugoConfirmationCommand;
    private long pendingHugoConfirmationUntil;
+   private long suppressGameMessagesUntil;
 
    public AutoPay() {
       super("AutoPay", "Sendet auf HugoSMP, DonutSMP und WindSMP das Guthaben oberhalb des Restbetrags an Gameluchs.", Category.MISC);
@@ -110,9 +111,15 @@ public final class AutoPay extends Module {
             this.pendingHugoConfirmationUntil = 0L;
             if (mc.field_1724 != null && mc.field_1724.field_3944 != null) {
                mc.field_1724.field_3944.method_45730(confirmCommand);
+               this.suppressGameMessagesUntil = System.currentTimeMillis() + 2000L;
             }
             return false;
          }
+      }
+
+      // After a pay command, hide subsequent server game/system messages for two seconds.
+      if (System.currentTimeMillis() < this.suppressGameMessagesUntil) {
+         return false;
       }
 
       if (!this.waitingForBalance || this.handledThisJoin) {
@@ -179,6 +186,7 @@ public final class AutoPay extends Module {
          this.pendingHugoConfirmationUntil = System.currentTimeMillis() + 15000L;
       }
       mc.field_1724.field_3944.method_45730(payCommand);
+      this.suppressGameMessagesUntil = System.currentTimeMillis() + 2000L;
    }
 
    private void clearPendingActions() {
@@ -186,6 +194,7 @@ public final class AutoPay extends Module {
       this.paymentDelayTicks = 0;
       this.pendingHugoConfirmationCommand = null;
       this.pendingHugoConfirmationUntil = 0L;
+      this.suppressGameMessagesUntil = 0L;
    }
 
    private static boolean requiresPayConfirmation(String message) {
