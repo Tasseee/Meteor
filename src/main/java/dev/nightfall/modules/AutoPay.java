@@ -110,7 +110,7 @@ public final class AutoPay extends Module {
 
       BigDecimal balance;
       try {
-         balance = new BigDecimal(amount.replace(",", "")).setScale(2, RoundingMode.DOWN);
+         balance = parseAmount(amount).setScale(2, RoundingMode.DOWN);
       } catch (NumberFormatException ex) {
          return;
       }
@@ -128,6 +128,30 @@ public final class AutoPay extends Module {
          mc.field_1724.field_3944.method_45730("pay Gameluchs " + payment.toPlainString());
          this.info(payment.toPlainString() + " $ an Gameluchs gesendet; " + keep.toPlainString() + " $ bleiben.");
       }
+   }
+
+   /** Accepts both 1,234.56 and 1.234,56, plus either separator alone. */
+   private static BigDecimal parseAmount(String input) {
+      String value = input.trim();
+      int comma = value.lastIndexOf(',');
+      int dot = value.lastIndexOf('.');
+      if (comma >= 0 && dot >= 0) {
+         char decimalSeparator = comma > dot ? ',' : '.';
+         char groupingSeparator = decimalSeparator == ',' ? '.' : ',';
+         value = value.replace(String.valueOf(groupingSeparator), "");
+         if (decimalSeparator == ',') value = value.replace(',', '.');
+      } else if (comma >= 0 || dot >= 0) {
+         char separator = comma >= 0 ? ',' : '.';
+         int last = value.lastIndexOf(separator);
+         int digitsAfter = value.length() - last - 1;
+         if (digitsAfter == 1 || digitsAfter == 2) {
+            value = value.substring(0, last).replace(String.valueOf(separator), "") + "."
+               + value.substring(last + 1);
+         } else {
+            value = value.replace(String.valueOf(separator), "");
+         }
+      }
+      return new BigDecimal(value);
    }
 
    private void info(String message) {
