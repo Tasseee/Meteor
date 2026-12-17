@@ -4,7 +4,9 @@ import dev.nightfall.module.Category;
 import dev.nightfall.module.Module;
 import dev.nightfall.util.InvUtil;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.class_1268;
 import net.minecraft.class_1269;
@@ -32,6 +34,7 @@ public final class ObiTrapBot extends Module {
    private int pendingTicks;
    private int idleTicks;
    private int previousSlot = -1;
+   private final Set<class_2338> placedBoxPositions = new HashSet<>();
 
    public ObiTrapBot() {
       super("ObsidianBox", "Baut eine vollständig geschlossene Obsidian-Box um das Ziel und setzt es danach mit Cobwebs fest.", Category.COMBAT);
@@ -51,6 +54,7 @@ public final class ObiTrapBot extends Module {
       this.target = living;
       this.anchor = living.method_24515();
       this.pendingPosition = null;
+      this.placedBoxPositions.clear();
       this.phase = 0;
       this.pendingTicks = 0;
       this.idleTicks = 0;
@@ -78,6 +82,7 @@ public final class ObiTrapBot extends Module {
       this.target = null;
       this.anchor = null;
       this.pendingPosition = null;
+      this.placedBoxPositions.clear();
       this.phase = 0;
       this.pendingTicks = 0;
       this.idleTicks = 0;
@@ -100,6 +105,7 @@ public final class ObiTrapBot extends Module {
       // Recalculate both entity footprints every tick so a moving local player
       // is also included while the enclosure is being built.
       this.updateBounds();
+      this.expandBoundsAroundObstacles();
 
       if (this.pendingPosition != null) {
          class_2680 state = mc.field_1687.method_8320(this.pendingPosition);
@@ -146,6 +152,7 @@ public final class ObiTrapBot extends Module {
       InvUtil.select(slot);
 
       if (this.tryPlace(next)) {
+         if (this.phase == 0) this.placedBoxPositions.add(next);
          this.pendingPosition = next;
          this.pendingTicks = 0;
       } else if (++this.idleTicks > 100) {
@@ -198,6 +205,46 @@ public final class ObiTrapBot extends Module {
 
       // Keep these bounds as the occupied interior footprint. The actual shell
       // is generated one block farther out so neither player is trapped in a wall.
+   }
+
+   // If a solid block occupies a planned wall cell, move that side outward.
+   // Previously placed obsidian is ignored so the bounds do not keep expanding.
+   private void expandBoundsAroundObstacles() {
+      int baseY = this.anchor.method_10264();
+
+      for (int attempt = 0; attempt < 64; attempt++) {
+         int outerMinX = this.minX - 1;
+         int outerMaxX = this.maxX + 1;
+         int outerMinZ = this.minZ - 1;
+         int outerMaxZ = this.maxZ + 1;
+         boolean moveMinX = false;
+         boolean moveMaxX = false;
+         boolean moveMinZ = false;
+         boolean moveMaxZ = false;
+
+         for (int y = baseY; y <= baseY + 1; y++) {
+            for (int z = outerMinZ; z <= outerMaxZ; z++) {
+               if (this.isObstacle(new class_2338(outerMinX, y, z))) moveMinX = true;
+               if (this.isObstacle(new class_2338(outerMaxX, y, z))) moveMaxX = true;
+            }
+            for (int x = outerMinX; x <= outerMaxX; x++) {
+               if (this.isObstacle(new class_2338(x, y, outerMinZ))) moveMinZ = true;
+               if (this.isObstacle(new class_2338(x, y, outerMaxZ))) moveMaxZ = true;
+            }
+         }
+
+         if (!moveMinX && !moveMaxX && !moveMinZ && !moveMaxZ) return;
+         if (moveMinX) this.minX--;
+         if (moveMaxX) this.maxX++;
+         if (moveMinZ) this.minZ--;
+         if (moveMaxZ) this.maxZ++;
+      }
+   }
+
+   private boolean isObstacle(class_2338 pos) {
+      if (this.placedBoxPositions.contains(pos)) return false;
+      class_2680 state = mc.field_1687.method_8320(pos);
+      return !state.method_26215() && !state.method_45474();
    }
 
    // Fully closed shell: solid floor, continuous side walls and a complete roof.
