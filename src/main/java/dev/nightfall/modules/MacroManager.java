@@ -499,7 +499,8 @@ public final class MacroManager extends Module {
    private boolean sendConfiguredCommand(String prefix, String itemPath) {
       if (prefix != null && !prefix.isBlank() && itemPath != null && !itemPath.isBlank()) {
          String command = (prefix.trim() + " " + itemPath).trim();
-         if (command.length() > 160 || command.contains("\n") || command.contains("\r")) {
+         if (command.length() > 160 || command.contains("\n") || command.contains("\r")
+            || isAutomaticPaymentCommand(command)) {
             return false;
          } else if (mc.field_1724 != null && mc.field_1724.field_3944 != null) {
             mc.field_1724.field_3944.method_45730(command.startsWith("/") ? command.substring(1) : command);
@@ -510,6 +511,19 @@ public final class MacroManager extends Module {
       } else {
          return false;
       }
+   }
+
+   private static boolean isAutomaticPaymentCommand(String rawCommand) {
+      if (rawCommand == null) return false;
+      String command = rawCommand.trim().toLowerCase(Locale.ROOT);
+      if (command.startsWith("/")) command = command.substring(1).trim();
+      if (command.isEmpty()) return false;
+      String[] parts = command.split("\\s+", 3);
+      String root = parts[0];
+      String sub = parts.length > 1 ? parts[1] : "";
+      return root.equals("pay") || root.equals("payall") || root.equals("sendmoney")
+         || ((root.equals("money") || root.equals("eco") || root.equals("economy"))
+            && (sub.equals("pay") || sub.equals("send") || sub.equals("transfer")));
    }
 
    private class_1792 resolveItem(String text) {
@@ -688,6 +702,11 @@ public final class MacroManager extends Module {
                   case "chat":
                      if (value.isBlank() || value.length() > 160 || value.contains("\n") || value.contains("\r")) {
                         this.stopMacro("Ungültige Chat-Aktion.");
+                        return;
+                     }
+
+                     if (isAutomaticPaymentCommand(value)) {
+                        this.stopMacro("Automatische Geldzahlungen (/pay) sind im Macro Creator deaktiviert.");
                         return;
                      }
 
