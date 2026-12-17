@@ -61,7 +61,6 @@ import dev.nightfall.modules.Privat;
 import dev.nightfall.modules.FreecamController;
 import dev.nightfall.modules.FriendManager;
 import dev.nightfall.modules.GUITheme;
-import dev.nightfall.modules.GlowESP;
 import dev.nightfall.modules.GlassChams;
 import dev.nightfall.modules.HitParticles;
 import dev.nightfall.modules.Hitbox;
@@ -211,7 +210,6 @@ public final class ModuleManager {
       MODULES.add(new WeaponAnimations());
       MODULES.add(new SlowSwing());
       MODULES.add(new InvSee());
-      MODULES.add(new GlowESP());
       MODULES.add(new GlassChams());
       MODULES.add(new ItemGlow());
       MODULES.add(new ItemTimer());
