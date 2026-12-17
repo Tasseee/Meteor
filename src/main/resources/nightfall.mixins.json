@@ -24,6 +24,7 @@
     "PrivatChatMixin",
     "PrivatPlayerListMixin",
     "PrivatPlayerRendererMixin",
+    "PlayerEspNameplateMixin",
     "FreeLookMouseMixin",
     "FreecamInputMixin",
     "PrivatScoreboardMixin"
