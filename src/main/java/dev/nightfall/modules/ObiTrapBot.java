@@ -186,7 +186,7 @@ public final class ObiTrapBot extends Module {
          if (player == this.target || !player.method_5805()) continue;
          double dx = player.method_23317() - targetX;
          double dz = player.method_23321() - targetZ;
-         double reach = 1.35 + player.method_17682() * 0.5;
+         double reach = (player == mc.field_1724 ? 2.5 : 1.35) + player.method_17682() * 0.5;
          if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
          if (Math.abs(player.method_23318() - this.target.method_23318()) > 1.5) continue;
 
@@ -201,17 +201,17 @@ public final class ObiTrapBot extends Module {
    }
 
    // Fully closed shell: solid floor, continuous side walls and a complete roof.
-   // The roof is one block higher than before to provide extra headroom.
+   // The roof is one block lower, while both nearby players remain inside the same open interior.
    private List<class_2338> getBoxPositions() {
       List<class_2338> result = new ArrayList<>();
       int baseX = this.anchor.method_10263();
       int baseY = this.anchor.method_10264();
       int baseZ = this.anchor.method_10260();
       for (int x = this.minX; x <= this.maxX; x++) {
-         for (int y = baseY - 1; y <= baseY + 3; y++) {
+         for (int y = baseY - 1; y <= baseY + 2; y++) {
             for (int z = this.minZ; z <= this.maxZ; z++) {
                boolean shell = x == this.minX || x == this.maxX || z == this.minZ
-                  || z == this.maxZ || y == baseY - 1 || y == baseY + 3;
+                  || z == this.maxZ || y == baseY - 1 || y == baseY + 2;
                if (shell) result.add(new class_2338(x, y, z));
             }
          }
