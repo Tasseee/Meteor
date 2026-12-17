@@ -329,6 +329,12 @@ public final class NightfallGuiScreen extends class_437 {
    private List<Module> modules(String tab) {
       List<Module> out = new ArrayList<>();
 
+      // Search across every category instead of limiting results to the active panel.
+      if (!this.searchQuery.isBlank()) {
+         out.addAll(ModuleManager.all());
+         return out;
+      }
+
       for (Module m : ModuleManager.all()) {
          String c = switch (m.getCategory()) {
             case COMBAT -> "Combat";
@@ -903,7 +909,8 @@ public final class NightfallGuiScreen extends class_437 {
          : Math.max(0, Math.min(availableBody, tab.equals("Config") ? 340 : Math.max(82, visible + 34)));
       this.panel(ctx, x, y, w, 25 + bodyH);
       roundedRect(ctx, x, y, w, 25, Config.cornerRadius, Theme.withAlpha(-300937959, Math.max(0, (100 - Config.guiTransparency) * 255 / 100)));
-      ctx.method_51433(mc.field_1772, icon(tab) + "  " + tab, x + 10, y + 9, Theme.TEXT, true);
+      String windowTitle = this.searchQuery.isBlank() ? icon(tab) + "  " + tab : "⌕  Suche · Alle Module";
+      ctx.method_51433(mc.field_1772, windowTitle, x + 10, y + 9, Theme.TEXT, true);
       if (!tab.equals("Config")) {
          String moduleCount = Integer.toString(mods.size());
          int countWidth = mc.field_1772.method_1727(moduleCount);
