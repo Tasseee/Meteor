@@ -168,25 +168,36 @@ public final class ObiTrapBot extends Module {
    // the outer wall through their occupied block space. This also encloses the
    // local player when they stand directly next to the target.
    private void updateBounds() {
-      this.minX = this.maxX = this.anchor.method_10263();
-      this.minZ = this.maxZ = this.anchor.method_10260();
+      // Use the entity's real X/Z coordinates and width, not only BlockPos.
+      // A player standing near a block edge can occupy two block columns.
+      double targetX = this.target.method_23317();
+      double targetZ = this.target.method_23321();
+      double halfWidth = Math.max(0.3, this.target.method_17682() * 0.5);
 
+      this.minX = (int)Math.floor(targetX - halfWidth);
+      this.maxX = (int)Math.floor(targetX + halfWidth);
+      this.minZ = (int)Math.floor(targetZ - halfWidth);
+      this.maxZ = (int)Math.floor(targetZ + halfWidth);
+
+      // Include any nearby player whose body is close enough to overlap the
+      // enclosure area, including the local player. This prevents walls from
+      // being placed through a player standing beside the target.
       for (class_1657 player : mc.field_1687.method_18456()) {
          if (player == this.target || !player.method_5805()) continue;
-         class_2338 pos = player.method_24515();
-         int dx = pos.method_10263() - this.anchor.method_10263();
-         int dz = pos.method_10260() - this.anchor.method_10260();
-         if (pos.method_10264() != this.anchor.method_10264()
-            || Math.abs(dx) > 1 || Math.abs(dz) > 1 || (dx == 0 && dz == 0)) {
-            continue;
-         }
-         this.minX = Math.min(this.minX, pos.method_10263());
-         this.maxX = Math.max(this.maxX, pos.method_10263());
-         this.minZ = Math.min(this.minZ, pos.method_10260());
-         this.maxZ = Math.max(this.maxZ, pos.method_10260());
+         double dx = player.method_23317() - targetX;
+         double dz = player.method_23321() - targetZ;
+         double reach = 1.35 + player.method_17682() * 0.5;
+         if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
+         if (Math.abs(player.method_23318() - this.target.method_23318()) > 1.5) continue;
+
+         double playerHalfWidth = Math.max(0.3, player.method_17682() * 0.5);
+         this.minX = Math.min(this.minX, (int)Math.floor(player.method_23317() - playerHalfWidth));
+         this.maxX = Math.max(this.maxX, (int)Math.floor(player.method_23317() + playerHalfWidth));
+         this.minZ = Math.min(this.minZ, (int)Math.floor(player.method_23321() - playerHalfWidth));
+         this.maxZ = Math.max(this.maxZ, (int)Math.floor(player.method_23321() + playerHalfWidth));
       }
 
-      // One full block of clearance around every included player.
+      // Leave a full block of space between the players and the outer wall.
       this.minX--;
       this.maxX++;
       this.minZ--;
