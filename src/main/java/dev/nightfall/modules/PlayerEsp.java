@@ -1,7 +1,5 @@
 package dev.nightfall.modules;
 
-import dev.nightfall.module.Category;
-import dev.nightfall.module.Module;
 import dev.nightfall.module.ModuleManager;
 import dev.nightfall.module.setting.BoolSetting;
 import dev.nightfall.module.setting.ColorSetting;
@@ -15,10 +13,10 @@ import net.minecraft.class_4184;
 import java.awt.Color;
 
 /**
- * Player ESP: adds player information to nameplates and the native Minecraft
- * glowing outline to other players. The outline is client-side only.
+ * Player ESP: draws player tracers and information on nameplates, plus the
+ * native Minecraft glowing outline. All effects are client-side only.
  */
-public final class PlayerEsp extends Module {
+public final class PlayerEsp extends EntityScanEsp {
    public final BoolSetting showHealth = this.add(new BoolSetting("Leben", true));
    public final BoolSetting showArmor = this.add(new BoolSetting("Ruestung", true));
    public final BoolSetting showPing = this.add(new BoolSetting("Ping", true));
@@ -34,7 +32,13 @@ public final class PlayerEsp extends Module {
    public final ColorSetting glowColor = this.add(new ColorSetting("Glow-Farbe", 0xFF0050));
 
    public PlayerEsp() {
-      super("PlayerESP", "Spieler-Glow durch Waende mit Farbe/Regenbogen sowie Leben, Ruestung, Ping und Distanz.", Category.VISUALS);
+      super("PlayerESP", "Spieler mit Tracern, Glow-Umrandung und Informationen anzeigen.", 256, 512, 0xFF0050, 1);
+      this.tracers.set(true);
+   }
+
+   @Override
+   protected boolean accept(class_1297 entity) {
+      return entity instanceof class_1657 && entity != mc.field_1724 && !entity.method_7325();
    }
 
    public boolean shouldGlow(class_1297 entity) {
