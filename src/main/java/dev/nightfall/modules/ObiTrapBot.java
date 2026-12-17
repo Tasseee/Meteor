@@ -197,11 +197,7 @@ public final class ObiTrapBot extends Module {
          this.maxZ = Math.max(this.maxZ, (int)Math.floor(player.method_23321() + playerHalfWidth));
       }
 
-      // Leave a full block of space between the players and the outer wall.
-      this.minX--;
-      this.maxX++;
-      this.minZ--;
-      this.maxZ++;
+      // No extra outer margin: move each wall one block closer to the players.
    }
 
    // Fully closed shell: solid floor, continuous side walls and a complete roof.
