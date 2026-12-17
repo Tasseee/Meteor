@@ -52,7 +52,7 @@ public abstract class PlayerEspNameplateMixin {
          class_243 direction = center.method_1020(eye);
          double length = direction.method_1033();
          if (length < 0.001) return;
-         double dot = mc.field_1724.method_5720(1.0F).method_1025(direction.method_1029());
+         double dot = mc.field_1724.method_5720().method_1025(direction.method_1029());
          double minDot = length < 6.0 ? 0.93 : 0.985;
          if (dot <= minDot) return;
       }
