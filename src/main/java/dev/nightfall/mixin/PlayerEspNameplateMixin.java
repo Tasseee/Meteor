@@ -89,7 +89,9 @@ public abstract class PlayerEspNameplateMixin {
       }
 
       if (hasPart) {
-         class_5250 combined = state.field_53525.method_10852(class_2561.method_43470("  "));
+         class_5250 combined = class_2561.method_43470("");
+         combined.method_10852(state.field_53525);
+         combined.method_10852(class_2561.method_43470("  "));
          combined.method_10852(info);
          state.field_53525 = combined;
       }
