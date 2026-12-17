@@ -104,18 +104,42 @@ public class ClickGuiScreen extends class_437 {
    }
 
    private List<Module> visible(Category category) {
-      List<Module> all = ModuleManager.byCategory(category);
       List<Module> out = new ArrayList<>();
-      String q = search.toLowerCase(Locale.ROOT);
+      String q = search.trim().toLowerCase(Locale.ROOT);
 
-      for (Module m : all) {
-         if ((!onlyFavorites || m.isFavorite())
-            && (q.isEmpty() || m.getName().toLowerCase(Locale.ROOT).contains(q) || m.getDescription().toLowerCase(Locale.ROOT).contains(q))) {
+      // Search the complete module registry, then group matching results by category.
+      // This keeps the search global even though the GUI renders separate category panels.
+      for (Module m : ModuleManager.all()) {
+         if (m.getCategory() != category || (onlyFavorites && !m.isFavorite())) {
+            continue;
+         }
+
+         if (matchesSearch(m, q)) {
             out.add(m);
          }
       }
 
       return out;
+   }
+
+   private boolean matchesSearch(Module module, String query) {
+      if (query.isEmpty()) {
+         return true;
+      }
+
+      if (module.getName().toLowerCase(Locale.ROOT).contains(query)
+         || module.getDescription().toLowerCase(Locale.ROOT).contains(query)
+         || module.getCategory().display.toLowerCase(Locale.ROOT).contains(query)) {
+         return true;
+      }
+
+      for (Setting<?> setting : module.getSettings()) {
+         if (setting.getName().toLowerCase(Locale.ROOT).contains(query)) {
+            return true;
+         }
+      }
+
+      return false;
    }
 
    private <K> float ease(Map<K, Float> values, K key, boolean target, float delta) {
@@ -332,7 +356,7 @@ public class ClickGuiScreen extends class_437 {
       ctx.method_25294(searchX, 9, searchX + searchW, 31, -384823016);
       ctx.method_25294(searchX, 30, searchX + searchW, 31, this.searchFocus ? Theme.ACCENT : Theme.ACCENT_DIM);
       String searchText = search.isEmpty() && !this.searchFocus
-         ? "Module suchen..."
+         ? "Alle Module suchen..."
          : search + (this.searchFocus && System.currentTimeMillis() / 500L % 2L == 0L ? "_" : "");
       ctx.method_51433(mc.field_1772, searchText, searchX + 9, 17, search.isEmpty() ? Theme.TEXT_DIM : Theme.TEXT, false);
       if (this.clickL && in(mx, my, searchX, 9, searchW, 22)) {
