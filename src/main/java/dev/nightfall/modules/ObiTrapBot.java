@@ -96,11 +96,10 @@ public final class ObiTrapBot extends Module {
          return;
       }
 
-      class_2338 currentAnchor = this.target.method_24515();
-      if (!currentAnchor.equals(this.anchor)) {
-         this.anchor = currentAnchor;
-         this.updateBounds();
-      }
+      this.anchor = this.target.method_24515();
+      // Recalculate both entity footprints every tick so a moving local player
+      // is also included while the enclosure is being built.
+      this.updateBounds();
 
       if (this.pendingPosition != null) {
          class_2680 state = mc.field_1687.method_8320(this.pendingPosition);
@@ -197,7 +196,8 @@ public final class ObiTrapBot extends Module {
          this.maxZ = Math.max(this.maxZ, (int)Math.floor(player.method_23321() + playerHalfWidth));
       }
 
-      // No extra outer margin: move each wall one block closer to the players.
+      // Keep these bounds as the occupied interior footprint. The actual shell
+      // is generated one block farther out so neither player is trapped in a wall.
    }
 
    // Fully closed shell: solid floor, continuous side walls and a complete roof.
@@ -207,11 +207,15 @@ public final class ObiTrapBot extends Module {
       int baseX = this.anchor.method_10263();
       int baseY = this.anchor.method_10264();
       int baseZ = this.anchor.method_10260();
-      for (int x = this.minX; x <= this.maxX; x++) {
+      int outerMinX = this.minX - 1;
+      int outerMaxX = this.maxX + 1;
+      int outerMinZ = this.minZ - 1;
+      int outerMaxZ = this.maxZ + 1;
+      for (int x = outerMinX; x <= outerMaxX; x++) {
          for (int y = baseY - 1; y <= baseY + 2; y++) {
-            for (int z = this.minZ; z <= this.maxZ; z++) {
-               boolean shell = x == this.minX || x == this.maxX || z == this.minZ
-                  || z == this.maxZ || y == baseY - 1 || y == baseY + 2;
+            for (int z = outerMinZ; z <= outerMaxZ; z++) {
+               boolean shell = x == outerMinX || x == outerMaxX || z == outerMinZ
+                  || z == outerMaxZ || y == baseY - 1 || y == baseY + 2;
                if (shell) result.add(new class_2338(x, y, z));
             }
          }
