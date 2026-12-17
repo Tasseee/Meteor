@@ -2,11 +2,21 @@ package dev.nightfall.modules;
 
 import dev.nightfall.module.Category;
 import dev.nightfall.module.Module;
+import dev.nightfall.module.ModuleManager;
 import dev.nightfall.module.setting.BoolSetting;
+import dev.nightfall.module.setting.ColorSetting;
+import dev.nightfall.module.setting.NumberSetting;
+import dev.nightfall.util.Projection;
+import net.minecraft.class_1297;
+import net.minecraft.class_1657;
+import net.minecraft.class_243;
+import net.minecraft.class_4184;
+
+import java.awt.Color;
 
 /**
- * Displays player information beside player nameplates.
- * The actual nameplate augmentation is handled by PlayerEspNameplateMixin.
+ * Player ESP: adds player information to nameplates and the native Minecraft
+ * glowing outline to other players. The outline is client-side only.
  */
 public final class PlayerEsp extends Module {
    public final BoolSetting showHealth = this.add(new BoolSetting("Leben", true));
@@ -16,7 +26,65 @@ public final class PlayerEsp extends Module {
    public final BoolSetting showHeldItem = this.add(new BoolSetting("Item in Hand", false));
    public final BoolSetting onlyInFront = this.add(new BoolSetting("Nur vor mir", true));
 
+   public final BoolSetting glowOutline = this.add(new BoolSetting("Glow-Umrandung", true));
+   public final BoolSetting throughWalls = this.add(new BoolSetting("Durch Waende", true));
+   public final BoolSetting rainbow = this.add(new BoolSetting("Regenbogen", false));
+   public final NumberSetting rainbowSpeed = this.add(new NumberSetting("Regenbogen-Tempo", 5.0, 1.0, 10.0, 1.0));
+   public final NumberSetting glowRange = this.add(new NumberSetting("Glow-Reichweite (0 = unbegrenzt)", 0.0, 0.0, 256.0, 8.0));
+   public final ColorSetting glowColor = this.add(new ColorSetting("Glow-Farbe", 0xFF0050));
+
    public PlayerEsp() {
-      super("PlayerESP", "Zeigt Leben, Ruestung, Ping, Distanz und gehaltenes Item neben Spielernamen.", Category.VISUALS);
+      super("PlayerESP", "Spieler-Glow durch Waende mit Farbe/Regenbogen sowie Leben, Ruestung, Ping und Distanz.", Category.VISUALS);
+   }
+
+   public boolean shouldGlow(class_1297 entity) {
+      if (!this.isEnabled() || !this.glowOutline.get() || mc.field_1724 == null || mc.field_1687 == null
+         || entity == null || entity == mc.field_1724 || !(entity instanceof class_1657) || entity.method_7325()) {
+         return false;
+      }
+
+      BaseFinder baseFinder = ModuleManager.get(BaseFinder.class);
+      if (baseFinder.isFakeChunk(entity.method_31477() >> 4, entity.method_31479() >> 4)) {
+         return false;
+      }
+
+      class_4184 camera = mc.field_1773.method_19418();
+      class_243 cameraPos = camera != null && camera.method_19332()
+         ? camera.method_71156()
+         : mc.field_1724.method_33571();
+
+      double maxDistance = this.glowRange.get();
+      if (maxDistance > 0.0
+         && entity.method_5649(cameraPos.field_1352, cameraPos.field_1351, cameraPos.field_1350) > maxDistance * maxDistance) {
+         return false;
+      }
+
+      return this.throughWalls.get() || Projection.canSeeFromCamera(mc, entity);
+   }
+
+   public int outlineRgb() {
+      if (this.rainbow.get()) {
+         float cycleMs = 12000.0f / Math.max(1, this.rainbowSpeed.getInt());
+         float hue = (System.currentTimeMillis() % (long) cycleMs) / cycleMs;
+         return Color.HSBtoRGB(hue, 1.0f, 1.0f) & 0xFFFFFF;
+      }
+      return this.glowColor.rgb();
+   }
+
+   public static boolean shouldGlowLocal(class_1297 entity) {
+      try {
+         return ModuleManager.get(PlayerEsp.class).shouldGlow(entity);
+      } catch (Throwable ignored) {
+         return false;
+      }
+   }
+
+   public static int colorFor(class_1297 entity, int fallback) {
+      try {
+         PlayerEsp esp = ModuleManager.get(PlayerEsp.class);
+         return esp.shouldGlow(entity) ? esp.outlineRgb() : fallback;
+      } catch (Throwable ignored) {
+         return fallback;
+      }
    }
 }
