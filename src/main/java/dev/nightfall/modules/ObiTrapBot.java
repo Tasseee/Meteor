@@ -180,10 +180,10 @@ public final class ObiTrapBot extends Module {
       double targetZ = this.target.method_23321();
       double halfWidth = Math.max(0.3, this.target.method_17682() * 0.5);
 
-      this.minX = (int)Math.floor(targetX - halfWidth);
-      this.maxX = (int)Math.floor(targetX + halfWidth);
-      this.minZ = (int)Math.floor(targetZ - halfWidth);
-      this.maxZ = (int)Math.floor(targetZ + halfWidth);
+      this.minX = (int)Math.floor(targetX - halfWidth + 1.0E-7);
+      this.maxX = (int)Math.floor(targetX + halfWidth - 1.0E-7);
+      this.minZ = (int)Math.floor(targetZ - halfWidth + 1.0E-7);
+      this.maxZ = (int)Math.floor(targetZ + halfWidth - 1.0E-7);
 
       // Include any nearby player whose body is close enough to overlap the
       // enclosure area, including the local player. This prevents walls from
@@ -192,15 +192,20 @@ public final class ObiTrapBot extends Module {
          if (player == this.target || !player.method_5805()) continue;
          double dx = player.method_23317() - targetX;
          double dz = player.method_23321() - targetZ;
-         double reach = (player == mc.field_1724 ? 2.5 : 1.35) + player.method_17682() * 0.5;
-         if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
+         // The local player is included only within a true one-block horizontal radius.
+         if (player == mc.field_1724) {
+            if (dx * dx + dz * dz > 1.0) continue;
+         } else {
+            double reach = 1.35 + player.method_17682() * 0.5;
+            if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
+         }
          if (Math.abs(player.method_23318() - this.target.method_23318()) > 1.5) continue;
 
          double playerHalfWidth = Math.max(0.3, player.method_17682() * 0.5);
-         this.minX = Math.min(this.minX, (int)Math.floor(player.method_23317() - playerHalfWidth));
-         this.maxX = Math.max(this.maxX, (int)Math.floor(player.method_23317() + playerHalfWidth));
-         this.minZ = Math.min(this.minZ, (int)Math.floor(player.method_23321() - playerHalfWidth));
-         this.maxZ = Math.max(this.maxZ, (int)Math.floor(player.method_23321() + playerHalfWidth));
+         this.minX = Math.min(this.minX, (int)Math.floor(player.method_23317() - playerHalfWidth + 1.0E-7));
+         this.maxX = Math.max(this.maxX, (int)Math.floor(player.method_23317() + playerHalfWidth - 1.0E-7));
+         this.minZ = Math.min(this.minZ, (int)Math.floor(player.method_23321() - playerHalfWidth + 1.0E-7));
+         this.maxZ = Math.max(this.maxZ, (int)Math.floor(player.method_23321() + playerHalfWidth - 1.0E-7));
       }
 
       // Keep these bounds as the occupied interior footprint. The actual shell
