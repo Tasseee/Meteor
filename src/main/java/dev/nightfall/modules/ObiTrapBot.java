@@ -34,7 +34,7 @@ public final class ObiTrapBot extends Module {
    private int previousSlot = -1;
 
    public ObiTrapBot() {
-      super("ObsidianBox", "Baut eine Obsidian-Box um das Ziel und setzt es danach mit Cobwebs fest.", Category.COMBAT);
+      super("ObsidianBox", "Baut eine vollständig geschlossene Obsidian-Box um das Ziel und setzt es danach mit Cobwebs fest.", Category.COMBAT);
       AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
          if (!this.isEnabled() || !world.method_8608() || hand != class_1268.field_5808
             || !(entity instanceof class_1309 living) || entity instanceof class_1531 || player != mc.field_1724) {
@@ -57,7 +57,7 @@ public final class ObiTrapBot extends Module {
       this.updateBounds();
       if (mc.field_1724 != null) {
          mc.field_1724.method_7353(
-            class_2561.method_43470("[ObsidianBox] Baue eine Box um " + living.method_5477().getString() + "."),
+            class_2561.method_43470("[ObsidianBox] Baue eine geschlossene Box um " + living.method_5477().getString() + "."),
             false
          );
       }
@@ -129,7 +129,7 @@ public final class ObiTrapBot extends Module {
             next = this.findNextPosition();
          }
          if (next == null) {
-            this.stop("Obsidian-Box und Cobwebs fertig.");
+            this.stop("Geschlossene Obsidian-Box und Cobwebs fertig.");
             this.setEnabled(false);
             return;
          }
@@ -204,17 +204,18 @@ public final class ObiTrapBot extends Module {
       this.maxZ++;
    }
 
-   // Hollow enclosure: floor, roof and walls, four blocks tall.
+   // Fully closed shell: solid floor, continuous side walls and a complete roof.
+   // The roof is one block higher than before to provide extra headroom.
    private List<class_2338> getBoxPositions() {
       List<class_2338> result = new ArrayList<>();
       int baseX = this.anchor.method_10263();
       int baseY = this.anchor.method_10264();
       int baseZ = this.anchor.method_10260();
       for (int x = this.minX; x <= this.maxX; x++) {
-         for (int y = baseY - 1; y <= baseY + 2; y++) {
+         for (int y = baseY - 1; y <= baseY + 3; y++) {
             for (int z = this.minZ; z <= this.maxZ; z++) {
                boolean shell = x == this.minX || x == this.maxX || z == this.minZ
-                  || z == this.maxZ || y == baseY - 1 || y == baseY + 2;
+                  || z == this.maxZ || y == baseY - 1 || y == baseY + 3;
                if (shell) result.add(new class_2338(x, y, z));
             }
          }
