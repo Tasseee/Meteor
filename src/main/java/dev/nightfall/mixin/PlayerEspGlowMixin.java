@@ -21,7 +21,9 @@ public abstract class PlayerEspGlowMixin {
    private void nightfall$playerEspGlowColor(CallbackInfoReturnable<Integer> cir) {
       class_1297 entity = (class_1297)(Object)this;
       if (PlayerEsp.shouldGlowLocal(entity)) {
-         cir.setReturnValue(PlayerEsp.colorFor(entity, cir.getReturnValue()));
+         // At HEAD the original method has not returned yet, so its value is null.
+         // Use vanilla white as the fallback instead of unboxing getReturnValue().
+         cir.setReturnValue(PlayerEsp.colorFor(entity, 0xFFFFFF));
       }
    }
 }
