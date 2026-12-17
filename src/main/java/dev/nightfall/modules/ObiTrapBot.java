@@ -19,18 +19,22 @@ import net.minecraft.class_243;
 import net.minecraft.class_2561;
 import net.minecraft.class_2680;
 import net.minecraft.class_3965;
-import net.minecraft.class_1297;
 
 public final class ObiTrapBot extends Module {
    private class_1309 target;
    private class_2338 anchor;
    private class_2338 pendingPosition;
+   private int minX;
+   private int maxX;
+   private int minZ;
+   private int maxZ;
+   private int phase;
    private int pendingTicks;
    private int idleTicks;
    private int previousSlot = -1;
 
    public ObiTrapBot() {
-      super("ObsidianBox", "Baut beim Treffer automatisch eine hohle 3x3-Obsidian-Box um das Ziel.", Category.COMBAT);
+      super("ObsidianBox", "Baut eine Obsidian-Box um das Ziel und setzt es danach mit Cobwebs fest.", Category.COMBAT);
       AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
          if (!this.isEnabled() || !world.method_8608() || hand != class_1268.field_5808
             || !(entity instanceof class_1309 living) || entity instanceof class_1531 || player != mc.field_1724) {
@@ -47,11 +51,14 @@ public final class ObiTrapBot extends Module {
       this.target = living;
       this.anchor = living.method_24515();
       this.pendingPosition = null;
+      this.phase = 0;
       this.pendingTicks = 0;
       this.idleTicks = 0;
+      this.updateBounds();
       if (mc.field_1724 != null) {
          mc.field_1724.method_7353(
-            class_2561.method_43470("[ObsidianBox] Baue eine Box um " + living.method_5477().getString() + "."), false
+            class_2561.method_43470("[ObsidianBox] Baue eine Box um " + living.method_5477().getString() + "."),
+            false
          );
       }
    }
@@ -71,6 +78,7 @@ public final class ObiTrapBot extends Module {
       this.target = null;
       this.anchor = null;
       this.pendingPosition = null;
+      this.phase = 0;
       this.pendingTicks = 0;
       this.idleTicks = 0;
    }
@@ -83,13 +91,16 @@ public final class ObiTrapBot extends Module {
       }
 
       if (!this.target.method_5805() || this.target.method_31481()) {
-         this.stop("Ziel nicht mehr verfügbar.");
+         this.stop("Ziel nicht mehr verfuegbar.");
          this.setEnabled(false);
          return;
       }
 
       class_2338 currentAnchor = this.target.method_24515();
-      if (!currentAnchor.equals(this.anchor)) this.anchor = currentAnchor;
+      if (!currentAnchor.equals(this.anchor)) {
+         this.anchor = currentAnchor;
+         this.updateBounds();
+      }
 
       if (this.pendingPosition != null) {
          class_2680 state = mc.field_1687.method_8320(this.pendingPosition);
@@ -110,24 +121,24 @@ public final class ObiTrapBot extends Module {
          }
       }
 
-      class_2338 next = null;
-      for (class_2338 pos : this.getBoxPositions()) {
-         class_2680 state = mc.field_1687.method_8320(pos);
-         if (state.method_26215() || state.method_45474()) {
-            next = pos;
-            break;
+      class_2338 next = this.findNextPosition();
+      if (next == null) {
+         if (this.phase == 0) {
+            this.phase = 1;
+            this.idleTicks = 0;
+            next = this.findNextPosition();
+         }
+         if (next == null) {
+            this.stop("Obsidian-Box und Cobwebs fertig.");
+            this.setEnabled(false);
+            return;
          }
       }
 
-      if (next == null) {
-         this.stop("Obsidian-Box fertig.");
-         this.setEnabled(false);
-         return;
-      }
-
-      int slot = InvUtil.ensureHotbar(class_1802.field_8281);
+      class_1792 requiredItem = this.phase == 0 ? class_1802.field_8281 : class_1802.field_8786;
+      int slot = InvUtil.ensureHotbar(requiredItem);
       if (slot < 0) {
-         this.stop("Obsidian fehlt in der Hotbar.");
+         this.stop(this.phase == 0 ? "Obsidian fehlt in der Hotbar." : "Cobwebs fehlen in der Hotbar.");
          this.setEnabled(false);
          return;
       }
@@ -144,18 +155,67 @@ public final class ObiTrapBot extends Module {
       }
    }
 
-   // Gleiche hohle 3x3-Box wie in der bereitgestellten ObsidianBox-Mod:
-   // Grundflaeche, Dach und vier Seitenwaende, insgesamt vier Bloecke hoch.
+   private class_2338 findNextPosition() {
+      List<class_2338> positions = this.phase == 0 ? this.getBoxPositions() : this.getWebPositions();
+      for (class_2338 pos : positions) {
+         class_2680 state = mc.field_1687.method_8320(pos);
+         if (state.method_26215() || state.method_45474()) return pos;
+      }
+      return null;
+   }
+
+   // Include nearby players in the interior footprint instead of trying to place
+   // the outer wall through their occupied block space. This also encloses the
+   // local player when they stand directly next to the target.
+   private void updateBounds() {
+      this.minX = this.maxX = this.anchor.method_10263();
+      this.minZ = this.maxZ = this.anchor.method_10260();
+
+      for (class_1657 player : mc.field_1687.method_18456()) {
+         if (player == this.target || !player.method_5805()) continue;
+         class_2338 pos = player.method_24515();
+         int dx = pos.method_10263() - this.anchor.method_10263();
+         int dz = pos.method_10260() - this.anchor.method_10260();
+         if (pos.method_10264() != this.anchor.method_10264()
+            || Math.abs(dx) > 1 || Math.abs(dz) > 1 || (dx == 0 && dz == 0)) {
+            continue;
+         }
+         this.minX = Math.min(this.minX, pos.method_10263());
+         this.maxX = Math.max(this.maxX, pos.method_10263());
+         this.minZ = Math.min(this.minZ, pos.method_10260());
+         this.maxZ = Math.max(this.maxZ, pos.method_10260());
+      }
+
+      // One full block of clearance around every included player.
+      this.minX--;
+      this.maxX++;
+      this.minZ--;
+      this.maxZ++;
+   }
+
+   // Hollow enclosure: floor, roof and walls, four blocks tall.
    private List<class_2338> getBoxPositions() {
       List<class_2338> result = new ArrayList<>();
-      for (int dx = -1; dx <= 1; dx++) {
-         for (int dy = -1; dy <= 2; dy++) {
-            for (int dz = -1; dz <= 1; dz++) {
-               boolean shell = Math.abs(dx) == 1 || Math.abs(dz) == 1 || dy == -1 || dy == 2;
-               if (shell) result.add(this.anchor.method_10069(dx, dy, dz));
+      int baseX = this.anchor.method_10263();
+      int baseY = this.anchor.method_10264();
+      int baseZ = this.anchor.method_10260();
+      for (int x = this.minX; x <= this.maxX; x++) {
+         for (int y = baseY - 1; y <= baseY + 2; y++) {
+            for (int z = this.minZ; z <= this.maxZ; z++) {
+               boolean shell = x == this.minX || x == this.maxX || z == this.minZ
+                  || z == this.maxZ || y == baseY - 1 || y == baseY + 2;
+               if (shell) result.add(new class_2338(x, y, z));
             }
          }
       }
+      return result;
+   }
+
+   // Cobwebs are placed in the target's feet and head blocks after the shell is done.
+   private List<class_2338> getWebPositions() {
+      List<class_2338> result = new ArrayList<>();
+      result.add(this.anchor);
+      result.add(this.anchor.method_10084());
       return result;
    }
 
@@ -197,6 +257,7 @@ public final class ObiTrapBot extends Module {
       this.target = null;
       this.anchor = null;
       this.pendingPosition = null;
+      this.phase = 0;
       this.pendingTicks = 0;
       this.idleTicks = 0;
    }
