@@ -19,7 +19,7 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.11.1'
+          gradle-version: '9.2.0'
       - name: Build standalone mod only
         working-directory: nametag-culler
         run: gradle clean build --no-daemon
@@ -31,14 +31,14 @@ jobs:
           import zipfile
           from pathlib import Path
 
-          jar = Path("build/libs/nametag-culler-1.0.0.jar")
+          jar = Path("build/libs/nametag-culler-1.1.0.jar")
           if not jar.is_file():
               raise SystemExit(f"JAR fehlt: {jar}")
           with zipfile.ZipFile(jar) as archive:
               names = set(archive.namelist())
               metadata = json.loads(archive.read("fabric.mod.json"))
               assert metadata["id"] == "nametag_culler"
-              assert metadata["version"] == "1.0.0"
+              assert metadata["version"] == "1.1.0"
               assert "dev/culler/NametagCuller.class" in names
               assert "dev/culler/mixin/LivingEntityRendererMixin.class" in names
               assert "nametag_culler.mixins.json" in names
