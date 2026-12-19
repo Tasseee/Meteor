@@ -2,6 +2,7 @@ plugins {
     id 'fabric-loom' version "${loom_version}"
 }
 
+// Standalone Fabric mod target: Minecraft 1.21.11
 version = project.mod_version
 group = 'dev.culler'
 base { archivesName = 'nametag-culler' }
