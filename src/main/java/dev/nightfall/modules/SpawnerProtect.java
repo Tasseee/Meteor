@@ -11,6 +11,7 @@ import java.util.Set;
 import net.minecraft.class_1657;
 import net.minecraft.class_1890;
 import net.minecraft.class_1893;
+import net.minecraft.class_1887;
 import net.minecraft.class_6880;
 import net.minecraft.class_7924;
 import net.minecraft.class_1713;
@@ -74,7 +75,7 @@ public final class SpawnerProtect extends Module {
       class_1799 held = player.method_6047();
       String id = itemId(held);
       if (!id.endsWith("_pickaxe") || mc.field_1687 == null) return false;
-      class_6880<?> silkTouch = mc.field_1687.method_30349()
+      class_6880<class_1887> silkTouch = mc.field_1687.method_30349()
          .method_46751(class_7924.field_41265)
          .method_46747(class_1893.field_9099);
       return class_1890.method_8225(silkTouch, held) > 0;
