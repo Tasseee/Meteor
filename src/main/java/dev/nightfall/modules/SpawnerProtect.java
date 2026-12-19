@@ -75,10 +75,9 @@ public final class SpawnerProtect extends Module {
       String id = itemId(held);
       if (!id.endsWith("_pickaxe") || mc.field_1687 == null) return false;
       class_6880<?> silkTouch = mc.field_1687.method_30349()
-         .method_30530(class_7924.field_41265)
-         .method_40264(class_1893.field_9099)
-         .orElse(null);
-      return silkTouch != null && class_1890.method_8225(silkTouch, held) > 0;
+         .method_46751(class_7924.field_41265)
+         .method_46747(class_1893.field_9099);
+      return class_1890.method_8225(silkTouch, held) > 0;
    }
 
    private void scanSpawners(class_2338 center) {
