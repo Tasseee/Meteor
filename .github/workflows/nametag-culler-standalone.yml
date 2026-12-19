@@ -31,14 +31,14 @@ jobs:
           import zipfile
           from pathlib import Path
 
-          jar = Path("build/libs/nametag-culler-1.1.0.jar")
+          jar = Path("build/libs/nametag-culler-1.2.0.jar")
           if not jar.is_file():
               raise SystemExit(f"JAR fehlt: {jar}")
           with zipfile.ZipFile(jar) as archive:
               names = set(archive.namelist())
               metadata = json.loads(archive.read("fabric.mod.json"))
               assert metadata["id"] == "nametag_culler"
-              assert metadata["version"] == "1.1.0"
+              assert metadata["version"] == "1.2.0"
               assert "dev/culler/NametagCuller.class" in names
               assert "dev/culler/mixin/LivingEntityRendererMixin.class" in names
               assert "nametag_culler.mixins.json" in names
@@ -47,6 +47,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: nametag-culler-standalone
-          path: nametag-culler/build/libs/nametag-culler-1.1.0.jar
+          path: nametag-culler/build/libs/nametag-culler-1.2.0.jar
           if-no-files-found: error
           retention-days: 30
