@@ -28,7 +28,8 @@
     "PlayerEspGlowMixin",
     "FreeLookMouseMixin",
     "FreecamInputMixin",
-    "PrivatScoreboardMixin"
+    "PrivatScoreboardMixin",
+    "KeyBindingAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
