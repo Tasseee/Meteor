@@ -7,7 +7,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.Camera;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,12 +18,10 @@ import java.util.List;
  */
 public class NametagCuller implements ClientModInitializer {
 
-    // ---- Einstellungen (hier anpassen) ----
     public static final int MAX_TAGS = 20;
     public static final double MAX_DISTANCE = 48.0;
     public static final double MIN_VIEW_DOT = 0.10;
     public static final double ALWAYS_SHOW_DIST = 6.0;
-    // ---------------------------------------
 
     private static volatile IntOpenHashSet allowed = new IntOpenHashSet();
 
@@ -45,8 +43,8 @@ public class NametagCuller implements ClientModInitializer {
         }
 
         Camera camera = client.gameRenderer.getCamera();
-        Vec3d camPos = camera.getPos();
-        Vector3f fwd = camera.getHorizontalPlane();
+        Vec3d camPos = camera.getCameraPos();
+        Vector3fc fwd = camera.getHorizontalPlane();
         double maxSq = MAX_DISTANCE * MAX_DISTANCE;
         double nearSq = ALWAYS_SHOW_DIST * ALWAYS_SHOW_DIST;
 
@@ -62,7 +60,7 @@ public class NametagCuller implements ClientModInitializer {
 
             if (dSq > nearSq) {
                 double len = Math.sqrt(dSq);
-                double dot = (dx * fwd.x + dy * fwd.y + dz * fwd.z) / len;
+                double dot = (dx * fwd.x() + dy * fwd.y() + dz * fwd.z()) / len;
                 if (dot < MIN_VIEW_DOT) continue;
             }
             list.add(new Candidate(p.getId(), dSq));
