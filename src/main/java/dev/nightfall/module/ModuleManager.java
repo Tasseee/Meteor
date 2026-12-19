@@ -13,6 +13,7 @@ import dev.nightfall.modules.AutoBreed;
 import dev.nightfall.modules.AutoCraftPlanner;
 import dev.nightfall.modules.AutoFarm;
 import dev.nightfall.modules.AutoFish;
+import dev.nightfall.modules.AutoClicker;
 import dev.nightfall.modules.AutoGap;
 import dev.nightfall.modules.AutoPvp;
 import dev.nightfall.modules.AutoPvpSmpFighter;
@@ -249,6 +250,7 @@ public final class ModuleManager {
       MODULES.add(new AntiCheatMonitor());
       MODULES.add(new AutoRespawn());
       MODULES.add(new AutoFish());
+      MODULES.add(new AutoClicker());
       MODULES.add(new MacroManager());
       MODULES.add(new Watermark());
       MODULES.add(new Coordinates());
