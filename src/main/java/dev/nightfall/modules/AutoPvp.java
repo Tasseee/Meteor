@@ -868,9 +868,9 @@ public class AutoPvp extends Module {
    @Override
    public void onTick() {
       class_746 p = mc.field_1724;
+      this.syncAssistModules();
       if (p != null) this.tickAutoGap(p);
       if (this.gapEating) return;
-      this.syncAssistModules();
       if (this.pearlUseDelay > 0) this.pearlUseDelay--;
       if (p != null && mc.field_1755 == null && mc.field_1761 != null && mc.field_1687 != null) {
          boolean maceKeyDown = mc.method_22683() != null
