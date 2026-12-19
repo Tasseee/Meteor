@@ -75,7 +75,7 @@ public final class ItemGlowRenderer {
       class_1661 inventory = player.method_31548();
       int centerX = context.method_51421() / 2;
       int y = context.method_51443() - 16 - 3;
-      int radius = Math.min(16, Math.max(2, module.radius() / 3));
+      int radius = Math.min(10, Math.max(2, module.radius() / 5));
 
       for (int slot = 0; slot < 9; slot++) {
          class_1799 stack = inventory.method_5438(slot);
@@ -99,7 +99,7 @@ public final class ItemGlowRenderer {
       HandledScreenAccessor accessor = (HandledScreenAccessor)screen;
       int left = accessor.nightfall$getX();
       int top = accessor.nightfall$getY();
-      int radius = Math.min(16, Math.max(2, module.radius() / 3));
+      int radius = Math.min(10, Math.max(2, module.radius() / 5));
       class_1703 handler = accessor.nightfall$getHandler();
 
       for (class_1735 slot : handler.field_7761) {
