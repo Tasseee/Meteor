@@ -34,6 +34,7 @@ import dev.nightfall.modules.KillEffect;
 import dev.nightfall.modules.PlayerAura;
 import dev.nightfall.modules.SkyRibbons;
 import dev.nightfall.modules.BlockESP;
+import dev.nightfall.modules.AncientDepri;
 import dev.nightfall.modules.OreESP;
 import dev.nightfall.modules.BlockNotifier;
 import dev.nightfall.modules.BoatFly;
@@ -221,6 +222,7 @@ public final class ModuleManager {
       MODULES.add(new SpawnerEsp());
       MODULES.add(new ChunkEsp());
       MODULES.add(new BlockESP());
+      MODULES.add(new AncientDepri());
       MODULES.add(new BeaconFinder());
       MODULES.add(new OreESP());
       MODULES.add(new StructureESP());
