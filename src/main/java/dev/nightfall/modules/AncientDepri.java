@@ -46,47 +46,6 @@ public final class AncientDepri extends Module {
       return ANCIENT_DEBRIS_ID.equals(this.blockId(block));
    }
 
-   private class_238 collectVein(class_2338 start, class_2248 debris, Set<class_2338> visited) {
-      ArrayDeque<class_2338> pending = new ArrayDeque<>();
-      pending.add(start);
-      visited.add(start);
-
-      int minX = start.method_10263(), minY = start.method_10264(), minZ = start.method_10260();
-      int maxX = minX, maxY = minY, maxZ = minZ;
-      int count = 0;
-      int bottomY = mc.field_1687.method_31607();
-      int topY = mc.field_1687.method_31600();
-
-      while (!pending.isEmpty()) {
-         class_2338 current = pending.removeFirst();
-         int x = current.method_10263(), y = current.method_10264(), z = current.method_10260();
-         count++;
-         minX = Math.min(minX, x);
-         minY = Math.min(minY, y);
-         minZ = Math.min(minZ, z);
-         maxX = Math.max(maxX, x);
-         maxY = Math.max(maxY, y);
-         maxZ = Math.max(maxZ, z);
-
-         for (int[] direction : NEIGHBORS) {
-            class_2338 neighbor = current.method_10069(direction[0], direction[1], direction[2]);
-            if (visited.contains(neighbor)) continue;
-
-            int nx = neighbor.method_10263(), ny = neighbor.method_10264(), nz = neighbor.method_10260();
-            if (ny < bottomY || ny >= topY) continue;
-            // Never load chunks just to finish a vein.
-            if (mc.field_1687.method_2935().method_21730(nx >> 4, nz >> 4) == null) continue;
-
-            if (mc.field_1687.method_8320(neighbor).method_26204() == debris) {
-               visited.add(neighbor);
-               pending.addLast(neighbor);
-            }
-         }
-      }
-
-      return new class_238(minX, minY, minZ, maxX + 1.0, maxY + 1.0, maxZ + 1.0);
-   }
-
    private int countVein(class_2338 start, class_2248 debris, Set<class_2338> visited) {
       ArrayDeque<class_2338> pending = new ArrayDeque<>();
       pending.add(start);
