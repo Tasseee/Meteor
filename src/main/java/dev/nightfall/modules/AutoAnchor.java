@@ -7,6 +7,7 @@ import dev.nightfall.util.CombatUtil;
 import dev.nightfall.util.InvUtil;
 import net.minecraft.class_1268;
 import net.minecraft.class_1657;
+import net.minecraft.class_1747;
 import net.minecraft.class_1802;
 import net.minecraft.class_2246;
 import net.minecraft.class_2338;
@@ -79,7 +80,9 @@ public final class AutoAnchor extends Module {
       }
       int activationSlot = -1;
       for (int i = 0; i < 9; i++) {
-         if (!InvUtil.hotbarStack(i).method_31574(class_1802.field_8801)) {
+         net.minecraft.class_1799 stack = InvUtil.hotbarStack(i);
+         if (stack.method_7960() || (!stack.method_31574(class_1802.field_8801)
+            && !(stack.method_7909() instanceof class_1747))) {
             activationSlot = i;
             break;
          }
