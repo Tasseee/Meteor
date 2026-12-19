@@ -1,17 +1,19 @@
 package dev.nightfall.modules;
 
+import dev.nightfall.mixin.KeyBindingAccessor;
 import dev.nightfall.module.Category;
 import dev.nightfall.module.Module;
 import dev.nightfall.module.setting.ModeSetting;
 import dev.nightfall.module.setting.NumberSetting;
+import net.minecraft.class_304;
 
 public final class AutoClicker extends Module {
-   private final NumberSetting cps = this.add(new NumberSetting("CPS", 120.0, 1.0, 250.0, 1.0));
+   private final NumberSetting cps = this.add(new NumberSetting("CPS", 12.0, 1.0, 250.0, 1.0));
    private final ModeSetting button = this.add(new ModeSetting("Taste", "Links", "Links", "Rechts", "Beides"));
    private long nextClickNanos;
 
    public AutoClicker() {
-      super("AutoClicker", "Fuehrt einstellbare Links- und Rechtsklicks aus; hohe CPS werden als Tick-Bursts gesendet.", Category.MISC);
+      super("AutoClicker", "Erzeugt echte Minecraft-Tastendruecke fuer Links- und Rechtsklick mit einstellbarer CPS-Rate.", Category.MISC);
    }
 
    @Override
@@ -29,28 +31,38 @@ public final class AutoClicker extends Module {
       this.nextClickNanos = 0L;
    }
 
+   private void press(class_304 binding) {
+      if (binding != null) {
+         class_304.method_1420(((KeyBindingAccessor)(Object)binding).nightfall$getBoundKey());
+      }
+   }
+
    @Override
    public void onTick() {
-      if (mc.field_1724 == null || mc.field_1687 == null || mc.field_1755 != null) return;
+      if (mc.field_1724 == null || mc.field_1687 == null || mc.field_1755 != null || mc.field_1690 == null) {
+         this.nextClickNanos = 0L;
+         return;
+      }
 
       long now = System.nanoTime();
       if (this.nextClickNanos == 0L) this.nextClickNanos = now;
-      if (now < this.nextClickNanos) return;
 
       int targetCps = this.cps.getInt();
-      long interval = 1_000_000_000L / targetCps;
+      long interval = Math.max(1L, 1_000_000_000L / targetCps);
+      if (now < this.nextClickNanos) return;
+
       long elapsed = now - this.nextClickNanos;
-      int due = 1 + (int)Math.min(24L, elapsed / interval);
+      int due = 1 + (int)Math.min(31L, elapsed / interval);
       this.nextClickNanos += (long)due * interval;
 
-      // Module ticks run at 20 TPS. Multiple calls in one tick provide high-CPS
-      // bursts; the game/server may still apply its own attack/use cooldowns.
+      // KeyBinding.onKeyPressed queues presses for Minecraft's normal input loop.
+      // Minecraft/server attack cooldowns can still limit successful actions.
       for (int i = 0; i < due; i++) {
          if (this.button.is("Links") || this.button.is("Beides")) {
-            mc.method_1536();
+            this.press(mc.field_1690.field_1886);
          }
          if (this.button.is("Rechts") || this.button.is("Beides")) {
-            mc.method_1583();
+            this.press(mc.field_1690.field_1904);
          }
       }
    }
