@@ -1,0 +1,52 @@
+name: Build Nametag Culler (Standalone)
+
+on:
+  push:
+    branches:
+      - standalone/nametag-culler-20261219
+
+permissions:
+  contents: read
+
+jobs:
+  build-nametag-culler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Build standalone mod only
+        working-directory: nametag-culler
+        run: gradle clean build --no-daemon
+      - name: Verify mod JAR
+        working-directory: nametag-culler
+        run: |
+          python3 - <<'PY'
+          import json
+          import zipfile
+          from pathlib import Path
+
+          jar = Path("build/libs/nametag-culler-1.0.0.jar")
+          if not jar.is_file():
+              raise SystemExit(f"JAR fehlt: {jar}")
+          with zipfile.ZipFile(jar) as archive:
+              names = set(archive.namelist())
+              metadata = json.loads(archive.read("fabric.mod.json"))
+              assert metadata["id"] == "nametag_culler"
+              assert metadata["version"] == "1.0.0"
+              assert "dev/culler/NametagCuller.class" in names
+              assert "dev/culler/mixin/LivingEntityRendererMixin.class" in names
+              assert "nametag_culler.mixins.json" in names
+          print(f"Standalone-Mod geprüft: {jar}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nametag-culler-standalone
+          path: nametag-culler/build/libs/nametag-culler-1.0.0.jar
+          if-no-files-found: error
+          retention-days: 30
