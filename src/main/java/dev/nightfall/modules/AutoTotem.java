@@ -49,8 +49,8 @@ public final class AutoTotem extends Module {
    public void onTick() {
       class_746 player = mc.field_1724;
       if (player != null && mc.field_1761 != null) {
-         boolean inventoryOpen = mc.field_1755 != null
-            && mc.field_1755.getClass().getSimpleName().equals("InventoryScreen");
+         String screenType = mc.field_1755 == null ? "" : mc.field_1755.getClass().getSimpleName();
+         boolean inventoryOpen = screenType.equals("InventoryScreen") || screenType.equals("class_490");
          if (this.invTotem.get()) {
             if (inventoryOpen && !this.inventoryWasOpen
                && player.field_7512 == player.field_7498
