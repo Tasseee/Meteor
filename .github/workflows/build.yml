@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - 'feature/**'
+      - 'feature/nightfall-module-overhaul-20261219'
   pull_request:
     branches: [ main ]
   workflow_dispatch:
