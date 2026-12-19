@@ -27,3 +27,5 @@ jobs:
         with:
           name: nightfall-build
           path: build/libs/*.jar
+
+# Rebuild after final module cleanup and compatibility fixes.
