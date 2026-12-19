@@ -1,77 +1,77 @@
 package dev.culler;
 
-import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.Camera;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Vector3fc;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
- * Nametag-Culling: Einmal pro Tick wird berechnet, welche Spieler ein Nametag
- * bekommen dürfen. Der Renderer fragt dann nur noch per O(1)-Lookup nach.
+ * Keeps vanilla nametag rendering unchanged for every player whose nametag
+ * can intersect the camera view. Only labels far outside the viewport are
+ * skipped; there is no artificial player-count or distance limit.
  */
 public class NametagCuller implements ClientModInitializer {
 
-    public static final int MAX_TAGS = 20;
-    public static final double MAX_DISTANCE = 48.0;
-    public static final double MIN_VIEW_DOT = 0.10;
-    public static final double ALWAYS_SHOW_DIST = 6.0;
-
-    private static volatile IntOpenHashSet allowed = new IntOpenHashSet();
-
-    private record Candidate(int id, double distSq) {}
+    private static final double VIEWPORT_MARGIN = 1.35;
 
     @Override
     public void onInitializeClient() {
-        ClientTickEvents.END_CLIENT_TICK.register(NametagCuller::update);
+        // The mixin performs a cheap viewport test when vanilla asks whether
+        // a player name label should be rendered.
     }
 
-    public static boolean isAllowed(int entityId) {
-        return allowed.contains(entityId);
-    }
-
-    private static void update(MinecraftClient client) {
-        if (client.world == null || client.player == null) {
-            allowed = new IntOpenHashSet();
-            return;
+    public static boolean isOutsideView(AbstractClientPlayerEntity player) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null || client.world == null || client.player == null) {
+            return false;
         }
 
         Camera camera = client.gameRenderer.getCamera();
-        Vec3d camPos = camera.getCameraPos();
-        Vector3fc fwd = camera.getHorizontalPlane();
-        double maxSq = MAX_DISTANCE * MAX_DISTANCE;
-        double nearSq = ALWAYS_SHOW_DIST * ALWAYS_SHOW_DIST;
-
-        List<Candidate> list = new ArrayList<>(64);
-        for (AbstractClientPlayerEntity p : client.world.getPlayers()) {
-            if (p == client.player) continue;
-
-            double dx = p.getX() - camPos.x;
-            double dy = p.getY() + p.getHeight() - camPos.y;
-            double dz = p.getZ() - camPos.z;
-            double dSq = dx * dx + dy * dy + dz * dz;
-            if (dSq > maxSq) continue;
-
-            if (dSq > nearSq) {
-                double len = Math.sqrt(dSq);
-                double dot = (dx * fwd.x() + dy * fwd.y() + dz * fwd.z()) / len;
-                if (dot < MIN_VIEW_DOT) continue;
-            }
-            list.add(new Candidate(p.getId(), dSq));
+        if (camera == null || !camera.isReady()) {
+            return false;
         }
 
-        list.sort((a, b) -> Double.compare(a.distSq, b.distSq));
+        Vec3d cameraPos = camera.getCameraPos();
+        Camera.Projection projection = camera.getProjection();
 
-        IntOpenHashSet result = new IntOpenHashSet(MAX_TAGS * 2);
-        for (int i = 0; i < list.size() && i < MAX_TAGS; i++) {
-            result.add(list.get(i).id);
+        Vec3d topLeft = projection.getTopLeft();
+        Vec3d topRight = projection.getTopRight();
+        Vec3d bottomLeft = projection.getBottomLeft();
+        Vec3d bottomRight = projection.getBottomRight();
+
+        Vec3d center = topLeft.add(topRight).add(bottomLeft).add(bottomRight).multiply(0.25);
+        Vec3d forward = center.subtract(cameraPos).normalize();
+        double planeDepth = center.subtract(cameraPos).dotProduct(forward);
+        if (planeDepth <= 1.0E-6) {
+            return false;
         }
-        allowed = result;
+
+        Vec3d right = topRight.subtract(topLeft).normalize();
+        Vec3d up = topLeft.subtract(bottomLeft).normalize();
+
+        double halfWidth = topRight.subtract(topLeft).length() * 0.5 / planeDepth;
+        double halfHeight = topLeft.subtract(bottomLeft).length() * 0.5 / planeDepth;
+
+        // Vanilla places the player label above the entity's bounding box.
+        Vec3d labelPos = new Vec3d(
+            player.getX(),
+            player.getY() + player.getHeight() + 0.5,
+            player.getZ()
+        );
+
+        Vec3d relative = labelPos.subtract(cameraPos);
+        double depth = relative.dotProduct(forward);
+        if (depth <= 1.0E-6) {
+            return true;
+        }
+
+        double screenX = Math.abs(relative.dotProduct(right)) / depth;
+        double screenY = Math.abs(relative.dotProduct(up)) / depth;
+
+        // The generous margin prevents labels near screen edges from popping
+        // out while their text still overlaps the visible viewport.
+        return screenX > halfWidth * VIEWPORT_MARGIN
+            || screenY > halfHeight * VIEWPORT_MARGIN;
     }
 }
