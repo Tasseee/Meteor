@@ -6,6 +6,7 @@ import dev.nightfall.module.setting.BoolSetting;
 import dev.nightfall.module.setting.ColorSetting;
 import dev.nightfall.module.setting.ModeSetting;
 import dev.nightfall.module.setting.NumberSetting;
+import net.minecraft.class_2390;
 import net.minecraft.class_2394;
 import net.minecraft.class_2398;
 
