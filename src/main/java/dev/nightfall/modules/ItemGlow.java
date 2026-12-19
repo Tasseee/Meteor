@@ -9,6 +9,8 @@ import java.awt.Color;
 
 public final class ItemGlow extends Module {
    private final ColorSetting color = this.add(new ColorSetting("Farbe", 0x39FF14));
+   private final ColorSetting secondaryColor = this.add(new ColorSetting("Verlaufsfarbe", 0x8B5CFF));
+   private final BoolSetting gradient = this.add(new BoolSetting("Farbverlauf", true));
    private final NumberSetting radius = this.add(new NumberSetting("Glow-Radius", 34.0, 8.0, 90.0, 1.0));
    private final NumberSetting intensity = this.add(new NumberSetting("Intensität", 0.85, 0.05, 1.0, 0.05));
    private final BoolSetting pulse = this.add(new BoolSetting("Pulsieren", true));
@@ -30,9 +32,20 @@ public final class ItemGlow extends Module {
    public int color() { return this.color.rgb(); }
 
    public int color(float hueOffset) {
-      if (!this.rainbow.get()) return this.color.rgb();
-      double time = System.nanoTime() / 1_000_000_000.0;
-      return Color.HSBtoRGB((float)(time * this.rainbowSpeed.get() + hueOffset), 0.85F, 1.0F) & 0xFFFFFF;
+      if (this.rainbow.get()) {
+         double time = System.nanoTime() / 1_000_000_000.0;
+         return Color.HSBtoRGB((float)(time * this.rainbowSpeed.get() + hueOffset), 0.85F, 1.0F) & 0xFFFFFF;
+      }
+      if (!this.gradient.get()) return this.color.rgb();
+      float blend = (float)Math.max(0.0, Math.min(1.0, hueOffset * 1.6));
+      return mix(this.color.rgb(), this.secondaryColor.rgb(), blend);
+   }
+
+   private static int mix(int a, int b, float t) {
+      int r = Math.round(((a >> 16) & 255) * (1.0F - t) + ((b >> 16) & 255) * t);
+      int g = Math.round(((a >> 8) & 255) * (1.0F - t) + ((b >> 8) & 255) * t);
+      int bl = Math.round((a & 255) * (1.0F - t) + (b & 255) * t);
+      return (r << 16) | (g << 8) | bl;
    }
 
    public int radius() { return this.radius.getInt(); }

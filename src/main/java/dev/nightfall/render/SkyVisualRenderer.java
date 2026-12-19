@@ -101,13 +101,17 @@ public final class SkyVisualRenderer {
                float ny = (float)-ry * 0.57735026F;
                float nz = (float)-rz * 0.57735026F;
 
+               float horizonAlpha = ry < 0.0
+                  ? 1.0F - sky.horizonFade() * (float)Math.min(1.0, -ry)
+                  : 1.0F;
+               float vertexAlpha = alpha * clamp(horizonAlpha, 0.0F, 1.0F);
                vertices.method_22918(
                      matrix,
                      (float)(camera.field_1352 + rx * radius),
                      (float)(camera.field_1351 + ry * radius),
                      (float)(camera.field_1350 + rz * radius)
                   )
-                  .method_22915(1.0F, 1.0F, 1.0F, alpha)
+                  .method_22915(1.0F, 1.0F, 1.0F, vertexAlpha)
                   .method_22913(uv[0], uv[1])
                   .method_22922(0)
                   .method_60803(FULL_BRIGHT)

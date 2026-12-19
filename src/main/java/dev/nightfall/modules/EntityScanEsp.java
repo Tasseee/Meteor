@@ -31,6 +31,10 @@ public abstract class EntityScanEsp extends EspBase {
 
    protected abstract boolean accept(class_1297 var1);
 
+   protected int colorForEntity(class_1297 entity) {
+      return this.color.rgb();
+   }
+
    protected String nameOf(class_1297 e) {
       return e.method_5477().getString();
    }
@@ -112,7 +116,7 @@ public abstract class EntityScanEsp extends EspBase {
 
             // Render boxes and tracers through the HUD renderer. This avoids
             // incomplete world-line vertices while preserving ESP functionality.
-            this.drawTarget(ctx, target.box(), label, this.color.rgb());
+            this.drawTarget(ctx, target.box(), label, this.colorForEntity(entity));
          }
       }
    }

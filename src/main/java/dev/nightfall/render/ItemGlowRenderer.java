@@ -18,7 +18,7 @@ import net.minecraft.class_332;
 import net.minecraft.class_465;
 
 public final class ItemGlowRenderer {
-   private static final int LAYERS = 12;
+   private static final int LAYERS = 20;
 
    private ItemGlowRenderer() {}
 
@@ -75,7 +75,7 @@ public final class ItemGlowRenderer {
       class_1661 inventory = player.method_31548();
       int centerX = context.method_51421() / 2;
       int y = context.method_51443() - 16 - 3;
-      int radius = Math.min(4, module.radius());
+      int radius = Math.min(16, Math.max(2, module.radius() / 3));
 
       for (int slot = 0; slot < 9; slot++) {
          class_1799 stack = inventory.method_5438(slot);
@@ -99,7 +99,7 @@ public final class ItemGlowRenderer {
       HandledScreenAccessor accessor = (HandledScreenAccessor)screen;
       int left = accessor.nightfall$getX();
       int top = accessor.nightfall$getY();
-      int radius = Math.min(module.radius(), 4);
+      int radius = Math.min(16, Math.max(2, module.radius() / 3));
       class_1703 handler = accessor.nightfall$getHandler();
 
       for (class_1735 slot : handler.field_7761) {

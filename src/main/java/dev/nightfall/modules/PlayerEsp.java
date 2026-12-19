@@ -38,6 +38,11 @@ public final class PlayerEsp extends EntityScanEsp {
    }
 
    @Override
+   protected int colorForEntity(class_1297 entity) {
+      return entity instanceof class_1657 player && CombatUtil.isFriend(player) ? 0x55FF55 : super.colorForEntity(entity);
+   }
+
+   @Override
    protected boolean accept(class_1297 entity) {
       return entity instanceof class_1657 && entity != mc.field_1724 && !entity.method_7325();
    }
