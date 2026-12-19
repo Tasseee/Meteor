@@ -79,6 +79,7 @@ public class AutoPvp extends Module {
    private int shieldTargetId = -1;
    private AutoPvp.WindchargeMacePhase windchargeMacePhase = AutoPvp.WindchargeMacePhase.NONE;
    private class_1657 windchargeMaceTarget;
+   private class_1657 currentTarget;
    private int windchargeMaceTicks;
    private int originalSlot = -1;
    private int windSlot = -1;
@@ -93,6 +94,8 @@ public class AutoPvp extends Module {
       super("AutoPvP", "Kaempft situationsabhaengig mit sanfter Rotation und Umgebungschecks.", Category.COMBAT);
    }
 
+   public class_1657 getTarget() { return this.currentTarget; }
+
    public boolean isCrystalComboEnabled() {
       return this.isEnabled() && this.crystalComboPhase > 1;
    }
@@ -105,6 +108,7 @@ public class AutoPvp extends Module {
    @Override
    protected void onDisable() {
       this.pearlUseDelay = 0;
+      this.currentTarget = null;
       this.finishAutoGap();
       this.gapCooldown = 0;
       this.resetCritCycle();
