@@ -12,9 +12,7 @@ import dev.nightfall.modules.AutoText;
 import dev.nightfall.modules.AutoTpa;
 import dev.nightfall.modules.BaseFinder;
 import dev.nightfall.modules.FriendManager;
-import dev.nightfall.modules.KillAura;
 import dev.nightfall.modules.StaffWatch;
-import dev.nightfall.modules.TrapperBot;
 import dev.nightfall.scanner.Waypoint;
 import dev.nightfall.scanner.WaypointManager;
 import dev.nightfall.util.Storage;
@@ -112,17 +110,12 @@ public final class Commands {
                   .then(ClientCommandManager.literal("add").then(ClientCommandManager.argument("name", StringArgumentType.word()).executes(c -> {
                      String name = str(c, "name");
                      boolean added = ModuleManager.get(FriendManager.class).addFriend(name);
-                     if (added) {
-                        ModuleManager.get(KillAura.class).friends.add(name);
-                     }
-
                      Config.save();
                      return say(c, added ? "Freund hinzugefuegt: " + name : "Ungueltiger Name oder bereits vorhanden");
                   }))))
                .then(ClientCommandManager.literal("del").then(ClientCommandManager.argument("name", StringArgumentType.word()).executes(c -> {
                   String name = str(c, "name");
                   boolean removed = ModuleManager.get(FriendManager.class).removeFriend(name);
-                  ModuleManager.get(KillAura.class).friends.remove(name);
                   Config.save();
                   return say(c, removed ? "Freund entfernt: " + name : "Freund nicht gefunden");
                }))))
@@ -135,15 +128,6 @@ public final class Commands {
 
                return say(c, friends.size() + " Freund(e)");
             }))
-      );
-      TrapperBot trapper = ModuleManager.get(TrapperBot.class);
-      root.then(
-         ((LiteralArgumentBuilder)ClientCommandManager.literal("trapper")
-               .then(
-                  ClientCommandManager.literal("status")
-                     .executes(c -> say(c, "TrapperBot: " + (trapper.isEnabled() ? "AN" : "AUS") + " | " + trapper.status()))
-               ))
-            .then(ClientCommandManager.literal("bl").then(listCmd("x", trapper.blacklist, "Trapper-Blacklist")))
       );
       AutoText autoText = ModuleManager.get(AutoText.class);
       root.then(

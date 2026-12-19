@@ -2,7 +2,6 @@ package dev.nightfall.util;
 
 import dev.nightfall.module.ModuleManager;
 import dev.nightfall.modules.FriendManager;
-import dev.nightfall.modules.KillAura;
 import net.minecraft.class_1309;
 import net.minecraft.class_1657;
 import net.minecraft.class_243;
@@ -33,7 +32,7 @@ public final class CombatUtil {
 
    public static boolean isFriend(class_1657 p) {
       String name = p.method_5477().getString();
-      return ModuleManager.get(KillAura.class).friends.has(name) || ModuleManager.get(FriendManager.class).isFriend(name);
+      return ModuleManager.get(FriendManager.class).isFriend(name);
    }
 
    public static class_1657 nearestPlayer(double range) {
