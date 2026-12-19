@@ -9,6 +9,10 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import net.minecraft.class_1657;
+import net.minecraft.class_1890;
+import net.minecraft.class_1893;
+import net.minecraft.class_6880;
+import net.minecraft.class_7924;
 import net.minecraft.class_1713;
 import net.minecraft.class_1799;
 import net.minecraft.class_2338;
@@ -67,8 +71,14 @@ public final class SpawnerProtect extends Module {
    }
 
    private boolean hasHeldPickaxe(class_1657 player) {
-      String id = itemId(player.method_6047());
-      return id.endsWith("_pickaxe");
+      class_1799 held = player.method_6047();
+      String id = itemId(held);
+      if (!id.endsWith("_pickaxe") || mc.field_1687 == null) return false;
+      class_6880<?> silkTouch = mc.field_1687.method_30349()
+         .method_30530(class_7924.field_41265)
+         .method_40264(class_1893.field_9099)
+         .orElse(null);
+      return silkTouch != null && class_1890.method_8225(silkTouch, held) > 0;
    }
 
    private void scanSpawners(class_2338 center) {
