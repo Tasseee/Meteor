@@ -2,7 +2,6 @@ package dev.nightfall.modules;
 
 import dev.nightfall.module.Category;
 import dev.nightfall.module.Module;
-import dev.nightfall.module.setting.BoolSetting;
 import dev.nightfall.module.setting.ColorSetting;
 import dev.nightfall.module.setting.ModeSetting;
 import dev.nightfall.module.setting.NumberSetting;
@@ -12,13 +11,10 @@ import net.minecraft.class_1297;
 import net.minecraft.class_1657;
 import net.minecraft.class_238;
 import net.minecraft.class_332;
-import net.minecraft.class_746;
 
 public class Hitbox extends Module {
    private final NumberSetting expansion = this.add(new NumberSetting("Hitbox-Erweiterung", 0.0, 0.0, 2.0, 0.05));
    private final NumberSetting range = this.add(new NumberSetting("Reichweite", 3.0, 1.0, 6.0, 0.1));
-   private final BoolSetting players = this.add(new BoolSetting("Spieler", true));
-   private final BoolSetting mobs = this.add(new BoolSetting("Mobs", true));
    private final ModeSetting visual = this.add(new ModeSetting("Visuelle Hitbox", "3D", "3D", "2D", "Aus"));
    private final ColorSetting visualColor = this.add(new ColorSetting("Hitbox-Farbe", 0xFF3DFF));
 
@@ -35,7 +31,7 @@ public class Hitbox extends Module {
    }
 
    public boolean allows(class_1297 entity) {
-      return entity instanceof class_746 ? this.players.get() : this.mobs.get();
+      return entity instanceof class_1657 && entity != mc.field_1724;
    }
 
    public class_238 expandedBox(class_1297 entity) {

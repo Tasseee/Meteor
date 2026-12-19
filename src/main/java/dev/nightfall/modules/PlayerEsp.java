@@ -5,6 +5,7 @@ import dev.nightfall.module.setting.BoolSetting;
 import dev.nightfall.module.setting.ColorSetting;
 import dev.nightfall.module.setting.NumberSetting;
 import dev.nightfall.util.Projection;
+import dev.nightfall.util.CombatUtil;
 import net.minecraft.class_1297;
 import net.minecraft.class_1657;
 import net.minecraft.class_243;
@@ -85,6 +86,7 @@ public final class PlayerEsp extends EntityScanEsp {
 
    public static int colorFor(class_1297 entity, int fallback) {
       try {
+         if (entity instanceof class_1657 player && CombatUtil.isFriend(player)) return 0x55FF55;
          PlayerEsp esp = ModuleManager.get(PlayerEsp.class);
          return esp.shouldGlow(entity) ? esp.outlineRgb() : fallback;
       } catch (Throwable ignored) {
