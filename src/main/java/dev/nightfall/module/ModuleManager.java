@@ -30,6 +30,7 @@ import dev.nightfall.modules.BaseFinder;
 import dev.nightfall.modules.BeaconFinder;
 import dev.nightfall.modules.BlockHighlight;
 import dev.nightfall.modules.BlockESP;
+import dev.nightfall.modules.AncientDepri;
 import dev.nightfall.modules.OreESP;
 import dev.nightfall.modules.BlockNotifier;
 import dev.nightfall.modules.BoatFly;
@@ -223,6 +224,7 @@ public final class ModuleManager {
       MODULES.add(new BeaconFinder());
       MODULES.add(new ChunkEsp());
       MODULES.add(new BlockESP());
+      MODULES.add(new AncientDepri());
       MODULES.add(new BlockHighlight());
       MODULES.add(new OreESP());
       MODULES.add(new StructureESP());
