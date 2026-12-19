@@ -15,6 +15,10 @@ public final class AutoShield extends Module {
       super("AutoShield", "Haelt ein Schild in der Offhand dauerhaft hoch, ohne Angriffe zu blockieren.", Category.COMBAT);
    }
 
+   /** Compatibility hook for the existing network mixin; blocking is now continuous. */
+   public void onAttackAnimation(class_1657 attacker) {
+   }
+
    private boolean hasOffhandShield(class_746 player) {
       return player.method_6079().method_31574(class_1802.field_8255);
    }
