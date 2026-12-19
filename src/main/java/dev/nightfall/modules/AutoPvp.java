@@ -39,7 +39,8 @@ public class AutoPvp extends Module {
    private final BoolSetting useWindchargeMace = this.add(new BoolSetting("Windcharge -> Mace", true));
    private final KeySetting maceWindchargeKey = this.add(new KeySetting("Mace Windcharge Taste", GLFW.GLFW_KEY_R));
    private final BoolSetting useShieldBreak = this.add(new BoolSetting("Schild mit Axt kontern", true));
-   private final BoolSetting useAutoGap = this.add(new BoolSetting("AutoGap integrieren", true));
+   private final BoolSetting useAutoGap = this.add(new BoolSetting("AutoGap", true));
+   private final NumberSetting gapHealth = this.add(new NumberSetting("AutoGap Leben", 10.0, 2.0, 19.0, 1.0));
    private final BoolSetting useAutoTotem = this.add(new BoolSetting("AutoTotem integrieren", true));
    private final BoolSetting useCrystalAura = this.add(new BoolSetting("CrystalAura integrieren", true));
    private final BoolSetting useAutoAnchor = this.add(new BoolSetting("AutoAnchor integrieren", false));
@@ -58,7 +59,12 @@ public class AutoPvp extends Module {
    private boolean wasLeft;
    private boolean wasRight;
    private boolean wasJump;
-   private boolean ownsAutoGap;
+   private boolean gapEating;
+   private boolean gapUsed;
+   private boolean gapPreviousUsePressed;
+   private int gapPreviousSlot;
+   private int gapTicks;
+   private int gapCooldown;
    private boolean ownsAutoTotem;
    private boolean ownsCrystalAura;
    private boolean ownsAutoAnchor;
@@ -99,6 +105,8 @@ public class AutoPvp extends Module {
    @Override
    protected void onDisable() {
       this.pearlUseDelay = 0;
+      this.finishAutoGap();
+      this.gapCooldown = 0;
       this.resetCritCycle();
       this.critJumpDelayTicks = 0;
       this.wasAirborne = false;
@@ -115,7 +123,6 @@ public class AutoPvp extends Module {
    }
 
    private void syncAssistModules() {
-      this.ownsAutoGap = this.syncModule(AutoGap.class, this.useAutoGap.get(), this.ownsAutoGap);
       this.ownsAutoTotem = this.syncModule(AutoTotem.class, this.useAutoTotem.get(), this.ownsAutoTotem);
       this.ownsCrystalAura = this.syncModule(CrystalAura.class, this.useCrystalAura.get(), this.ownsCrystalAura);
       this.ownsAutoAnchor = this.syncModule(AutoAnchor.class, this.useAutoAnchor.get(), this.ownsAutoAnchor);
@@ -141,12 +148,11 @@ public class AutoPvp extends Module {
    }
 
    private void disableOwnedAssistModules() {
-      this.disableIfOwned(AutoGap.class, this.ownsAutoGap);
       this.disableIfOwned(AutoTotem.class, this.ownsAutoTotem);
       this.disableIfOwned(CrystalAura.class, this.ownsCrystalAura);
       this.disableIfOwned(AutoAnchor.class, this.ownsAutoAnchor);
       this.disableIfOwned(MaceAssist.class, this.ownsMaceAssist);
-      this.ownsAutoGap = this.ownsAutoTotem = this.ownsCrystalAura = this.ownsAutoAnchor = this.ownsMaceAssist = false;
+      this.ownsAutoTotem = this.ownsCrystalAura = this.ownsAutoAnchor = this.ownsMaceAssist = false;
    }
 
    private <T extends Module> void disableIfOwned(Class<T> type, boolean owned) {
@@ -154,6 +160,47 @@ public class AutoPvp extends Module {
          T module = ModuleManager.get(type);
          if (module.isEnabled()) {
             module.setEnabled(false);
+         }
+      }
+   }
+
+   private void finishAutoGap() {
+      if (this.gapEating && mc.field_1690 != null) {
+         mc.field_1690.field_1904.method_23481(this.gapPreviousUsePressed);
+         InvUtil.select(this.gapPreviousSlot);
+      }
+      this.gapEating = false;
+      this.gapUsed = false;
+      this.gapTicks = 0;
+   }
+
+   private void tickAutoGap(class_746 player) {
+      if (!this.useAutoGap.get() || mc.field_1755 != null || mc.field_1690 == null || mc.field_1761 == null) {
+         if (this.gapEating) this.finishAutoGap();
+         return;
+      }
+      if (this.gapCooldown > 0) this.gapCooldown--;
+      if (this.gapEating) {
+         this.gapTicks++;
+         if (player.method_6115()) this.gapUsed = true;
+         if ((!this.gapUsed || player.method_6115()) && this.gapTicks <= 60) {
+            mc.field_1690.field_1904.method_23481(true);
+         } else {
+            this.finishAutoGap();
+            this.gapCooldown = 32;
+         }
+         return;
+      }
+      if (this.gapCooldown <= 0 && !player.method_6115()
+         && player.method_6032() + player.method_6067() <= this.gapHealth.get()) {
+         int slot = InvUtil.ensureHotbar(class_1802.field_8367);
+         if (slot < 0) slot = InvUtil.ensureHotbar(class_1802.field_8463);
+         if (slot >= 0) {
+            this.gapPreviousSlot = InvUtil.selected();
+            this.gapPreviousUsePressed = mc.field_1690.field_1904.method_1434();
+            InvUtil.select(slot);
+            mc.field_1690.field_1904.method_23481(true);
+            this.gapEating = true;
          }
       }
    }
@@ -816,9 +863,11 @@ public class AutoPvp extends Module {
 
    @Override
    public void onTick() {
+      class_746 p = mc.field_1724;
+      if (p != null) this.tickAutoGap(p);
+      if (this.gapEating) return;
       this.syncAssistModules();
       if (this.pearlUseDelay > 0) this.pearlUseDelay--;
-      class_746 p = mc.field_1724;
       if (p != null && mc.field_1755 == null && mc.field_1761 != null && mc.field_1687 != null) {
          boolean maceKeyDown = mc.method_22683() != null
             && GLFW.glfwGetKey(mc.method_22683().method_4490(), this.maceWindchargeKey.get()) == GLFW.GLFW_PRESS;
