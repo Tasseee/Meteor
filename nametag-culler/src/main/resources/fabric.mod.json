@@ -3,7 +3,7 @@
   "id": "nametag_culler",
   "version": "${version}",
   "name": "Nametag Culler",
-  "description": "Rendert nur die wichtigsten Nametags (nah, im Blickfeld, begrenzte Anzahl) für bessere FPS bei vielen Spielern.",
+  "description": "Preserves vanilla player nametags and only skips labels outside the camera viewport.",
   "environment": "client",
   "entrypoints": { "client": ["dev.culler.NametagCuller"] },
   "mixins": ["nametag_culler.mixins.json"],
