@@ -23,10 +23,19 @@ import java.util.Set;
 import net.minecraft.class_332;
 
 public final class ChunkEsp extends Module {
-   private final ModeSetting style = this.add(new ModeSetting("Darstellung", "Ring", "Ring", "Pulse", "Beacon"));
+   private final ModeSetting style = this.add(new ModeSetting("Marker-Design", "Ring", "Ring", "Pulse", "Beacon", "Box", "Filled", "Wave"));
    private final NumberSetting range = this.add(new NumberSetting("Reichweite (Chunks)", 16.0, 2.0, 48.0, 1.0));
    private final NumberSetting markerSize = this.add(new NumberSetting("Marker-Groesse", 8.0, 4.0, 16.0, 1.0));
    private final NumberSetting opacity = this.add(new NumberSetting("Deckkraft", 0.88, 0.2, 1.0, 0.05));
+   private final ModeSetting labelStyle = this.add(new ModeSetting("Label-Design", "Panel", "Panel", "Minimal", "Text", "Aus"));
+   private final NumberSetting labelPadding = this.add(new NumberSetting("Label-Abstand", 6.0, 0.0, 14.0, 1.0));
+   private final NumberSetting labelOpacity = this.add(new NumberSetting("Label-Deckkraft", 0.82, 0.1, 1.0, 0.05));
+   private final NumberSetting lineWidth = this.add(new NumberSetting("Linienstärke", 1.0, 1.0, 4.0, 1.0));
+   private final NumberSetting fillOpacity = this.add(new NumberSetting("Flächen-Deckkraft", 0.16, 0.0, 0.65, 0.05));
+   private final BoolSetting showCount = this.add(new BoolSetting("Chunk-Anzahl anzeigen", true));
+   private final BoolSetting showStatus = this.add(new BoolSetting("Status anzeigen", true));
+   private final BoolSetting showCenter = this.add(new BoolSetting("Marker-Mittelpunkt", true));
+   private final BoolSetting showTicks = this.add(new BoolSetting("Radar-Markierungen", true));
    private final NumberSetting pulseSpeed = this.add(new NumberSetting("Puls-Geschwindigkeit", 1.0, 0.2, 3.0, 0.1));
    private final ColorSetting susColor = this.add(new ColorSetting("SUS-Farbe", -6588939));
    private final ColorSetting goneColor = this.add(new ColorSetting("SUS-WEG-Farbe", -12351783));
@@ -164,37 +173,69 @@ public final class ChunkEsp extends Module {
       int strong = alpha(baseColor, this.opacity.get() * fade);
       int soft = alpha(baseColor, this.opacity.get() * fade * 0.28);
 
+      int thickness = this.lineWidth.getInt();
       if (this.style.is("Pulse")) {
          float waveRadius = radius + 5.0F + pulse * 8.0F;
-         ring(ctx, x, y, waveRadius, alpha(baseColor, this.opacity.get() * fade * (0.18 + pulse * 0.22)), 1);
+         ring(ctx, x, y, waveRadius, alpha(baseColor, this.opacity.get() * fade * (0.18 + pulse * 0.22)), thickness);
+      } else if (this.style.is("Wave")) {
+         ring(ctx, x, y, radius + 4.0F + pulse * 7.0F,
+            alpha(baseColor, this.opacity.get() * fade * (0.22 + pulse * 0.28)), thickness);
+         ring(ctx, x, y, radius + 9.0F + pulse * 7.0F,
+            alpha(baseColor, this.opacity.get() * fade * 0.16), 1);
       }
 
-      ring(ctx, x, y, radius, strong, region.favorite ? 2 : 1);
-      // A small center pip replaces the old square chunk outline entirely.
-      ctx.method_25294(Math.round(x - 1.5F), Math.round(y - 1.5F),
-         Math.round(x + 1.5F), Math.round(y + 1.5F), strong);
-      Draw.line(ctx, x - radius - 3.0F, y, x - radius + 1.0F, y, soft, 1);
-      Draw.line(ctx, x + radius - 1.0F, y, x + radius + 3.0F, y, soft, 1);
-      Draw.line(ctx, x, y - radius - 3.0F, x, y - radius + 1.0F, soft, 1);
-      Draw.line(ctx, x, y + radius - 1.0F, x, y + radius + 3.0F, soft, 1);
+      if (this.style.is("Box") || this.style.is("Filled")) {
+         int left = Math.round(x - radius), top = Math.round(y - radius);
+         int right = Math.round(x + radius), bottom = Math.round(y + radius);
+         if (this.style.is("Filled")) {
+            ctx.method_25294(left, top, right, bottom, alpha(baseColor, this.fillOpacity.get() * fade));
+         }
+         Draw.line(ctx, left, top, right, top, strong, thickness, true);
+         Draw.line(ctx, right, top, right, bottom, strong, thickness, true);
+         Draw.line(ctx, right, bottom, left, bottom, strong, thickness, true);
+         Draw.line(ctx, left, bottom, left, top, strong, thickness, true);
+      } else {
+         ring(ctx, x, y, radius, strong, region.favorite ? thickness + 1 : thickness);
+      }
+
+      if (this.showCenter.get()) {
+         float pip = Math.max(1.0F, thickness);
+         ctx.method_25294(Math.round(x - pip), Math.round(y - pip),
+            Math.round(x + pip), Math.round(y + pip), strong);
+      }
+      if (this.showTicks.get()) {
+         Draw.line(ctx, x - radius - 3.0F, y, x - radius + 1.0F, y, soft, thickness);
+         Draw.line(ctx, x + radius - 1.0F, y, x + radius + 3.0F, y, soft, thickness);
+         Draw.line(ctx, x, y - radius - 3.0F, x, y - radius + 1.0F, soft, thickness);
+         Draw.line(ctx, x, y + radius - 1.0F, x, y + radius + 3.0F, soft, thickness);
+      }
 
       String status = region.status == ChunkResult.Status.GONE ? "GONE" : "SUS";
       String label = (region.favorite && this.showFavorites.get() ? "★ " : "")
-         + status + (region.count > 1 ? "  " + region.count + "x" : "")
+         + (this.showStatus.get() ? status : "")
+         + (this.showCount.get() && region.count > 1 ? (this.showStatus.get() ? "  " : "") + region.count + "x" : "")
          + (this.showScore.get() ? "  " + String.format(java.util.Locale.ROOT, "%.1f", region.score) : "");
-      int textWidth = mc.field_1772.method_1727(label);
-      int panelWidth = textWidth + 12;
-      int panelHeight = 14;
-      int labelX = Math.max(3, Math.min(Projection.width() - panelWidth - 3, Math.round(x + radius + 7.0F)));
-      int labelY = Math.max(3, Math.min(Projection.height() - panelHeight - 3, Math.round(y - panelHeight * 0.5F)));
+      if (!label.isEmpty() && !this.labelStyle.is("Aus")) {
+         int textWidth = mc.field_1772.method_1727(label);
+         int pad = this.labelPadding.getInt();
+         int panelWidth = textWidth + pad * 2;
+         int panelHeight = 14;
+         int labelX = Math.max(3, Math.min(Projection.width() - panelWidth - 3, Math.round(x + radius + 7.0F)));
+         int labelY = Math.max(3, Math.min(Projection.height() - panelHeight - 3, Math.round(y - panelHeight * 0.5F)));
 
-      if (this.style.is("Beacon") && onScreen) {
-         Draw.line(ctx, x, y - radius - 2.0F, x, labelY + panelHeight, alpha(baseColor, this.opacity.get() * fade * 0.55), 1);
+         if (this.style.is("Beacon") && onScreen) {
+            Draw.line(ctx, x, y - radius - 2.0F, x, labelY + panelHeight,
+               alpha(baseColor, this.opacity.get() * fade * 0.55), thickness);
+         }
+         if (this.labelStyle.is("Panel")) {
+            ctx.method_25294(labelX, labelY, labelX + panelWidth, labelY + panelHeight,
+               alpha(Theme.HUD_PANEL, this.labelOpacity.get() * fade));
+            ctx.method_25294(labelX, labelY, labelX + 2, labelY + panelHeight, strong);
+         }
+         int textX = labelX + (this.labelStyle.is("Panel") ? pad : 0);
+         int textY = labelY + 3;
+         ctx.method_51433(mc.field_1772, label, textX, textY, Theme.TEXT, true);
       }
-      ctx.method_25294(labelX, labelY, labelX + panelWidth, labelY + panelHeight,
-         alpha(Theme.HUD_PANEL, Math.min(0.92, this.opacity.get() * fade * 0.92)));
-      ctx.method_25294(labelX, labelY, labelX + 2, labelY + panelHeight, strong);
-      ctx.method_51433(mc.field_1772, label, labelX + 6, labelY + 3, Theme.TEXT, true);
    }
 
    @Override
