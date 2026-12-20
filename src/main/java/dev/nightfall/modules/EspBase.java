@@ -1,5 +1,7 @@
 package dev.nightfall.modules;
 
+import org.joml.Matrix3x2fStack;
+
 import dev.nightfall.module.Category;
 import dev.nightfall.module.Module;
 import dev.nightfall.module.ModuleManager;
@@ -140,14 +142,14 @@ public abstract class EspBase extends Module {
          ctx.method_51433(mc.field_1772, styledLabel, x, y, 0xFFFFFFFF, true);
          return;
       }
-      net.minecraft.class_4587 matrices = ctx.method_51448();
-      matrices.method_22903();
+      Matrix3x2fStack matrices = ctx.method_51448();
+      matrices.pushMatrix();
       try {
-         matrices.method_22904(centerX, topY, 0.0);
-         matrices.method_22905(scale, scale, 1.0F);
+         matrices.translate(centerX, topY);
+         matrices.scale(scale, scale);
          ctx.method_51433(mc.field_1772, styledLabel, -w / 2, 0, 0xFFFFFFFF, true);
       } finally {
-         matrices.method_22909();
+         matrices.popMatrix();
       }
    }
 
