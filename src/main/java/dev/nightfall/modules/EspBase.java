@@ -127,12 +127,28 @@ public abstract class EspBase extends Module {
       }
    }
 
-   private void drawCleanLabel(class_332 ctx, String label, float centerX, float topY) {
+   protected void drawCleanLabel(class_332 ctx, String label, float centerX, float topY) {
+      this.drawCleanLabel(ctx, label, centerX, topY, 1.0F);
+   }
+
+   protected void drawCleanLabel(class_332 ctx, String label, float centerX, float topY, float scale) {
       String styledLabel = "§f§l" + label;
       int w = mc.field_1772.method_1727(styledLabel);
       int x = Math.round(centerX - w / 2.0F);
       int y = Math.round(topY);
-      ctx.method_51433(mc.field_1772, styledLabel, x, y, 0xFFFFFFFF, true);
+      if (Math.abs(scale - 1.0F) < 0.001F) {
+         ctx.method_51433(mc.field_1772, styledLabel, x, y, 0xFFFFFFFF, true);
+         return;
+      }
+      net.minecraft.class_4587 matrices = ctx.method_51448();
+      matrices.method_22903();
+      try {
+         matrices.method_22904(centerX, topY, 0.0);
+         matrices.method_22905(scale, scale, 1.0F);
+         ctx.method_51433(mc.field_1772, styledLabel, -w / 2, 0, 0xFFFFFFFF, true);
+      } finally {
+         matrices.method_22909();
+      }
    }
 
    protected void drawLabelOnly(class_332 ctx, class_238 box, String label) {
