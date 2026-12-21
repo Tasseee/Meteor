@@ -24,6 +24,9 @@ import net.minecraft.class_332;
 
 public final class ChunkEsp extends Module {
    private final ModeSetting style = this.add(new ModeSetting("Marker-Design", "Ring", "Ring", "Pulse", "Beacon", "Box", "Filled", "Wave"));
+   private final BoolSetting boundaryGlow = this.add(new BoolSetting("Chunk-Grenz-Glow", false));
+   private final NumberSetting boundaryGlowOpacity = this.add(new NumberSetting("Grenz-Glow-Deckkraft", 0.85, 0.1, 1.0, 0.05));
+   private final NumberSetting boundaryGlowWidth = this.add(new NumberSetting("Grenz-Glow-Stärke", 3.0, 1.0, 8.0, 1.0));
    private final NumberSetting range = this.add(new NumberSetting("Reichweite (Chunks)", 16.0, 2.0, 48.0, 1.0));
    private final NumberSetting markerSize = this.add(new NumberSetting("Marker-Groesse", 8.0, 4.0, 16.0, 1.0));
    private final NumberSetting opacity = this.add(new NumberSetting("Deckkraft", 0.88, 0.2, 1.0, 0.05));
@@ -114,7 +117,7 @@ public final class ChunkEsp extends Module {
             favorite |= ChunkFavorites.isFavorite(part.cx, part.cz);
          }
          regions.add(new Region(centerX / group.size(), centerZ / group.size(), group.size(),
-            score, favorite, seed.status));
+            score, favorite, seed.status, List.copyOf(group)));
       }
 
       regions.sort(Comparator
@@ -149,6 +152,31 @@ public final class ChunkEsp extends Module {
       }
    }
 
+   private void drawChunkBoundaryGlow(class_332 ctx, Region region, int color, double fade) {
+      int glow = alpha(color, this.boundaryGlowOpacity.get() * fade * 0.24);
+      int core = alpha(color, this.boundaryGlowOpacity.get() * fade);
+      int glowWidth = Math.max(2, this.boundaryGlowWidth.getInt() * 3);
+      int coreWidth = this.boundaryGlowWidth.getInt();
+      double y = Math.floor(mc.field_1724.method_23318()) + 0.08;
+      float[] line = new float[4];
+      for (ChunkResult chunk : region.chunks) {
+         double x0 = (double)chunk.cx * 16.0;
+         double z0 = (double)chunk.cz * 16.0;
+         double x1 = x0 + 16.0;
+         double z1 = z0 + 16.0;
+         double[][] edges = {
+            {x0, z0, x1, z0}, {x1, z0, x1, z1},
+            {x1, z1, x0, z1}, {x0, z1, x0, z0}
+         };
+         for (double[] edge : edges) {
+            if (Projection.projectSegment(edge[0], y, edge[1], edge[2], y, edge[3], line)) {
+               Draw.line(ctx, line[0], line[1], line[2], line[3], glow, glowWidth, true);
+               Draw.line(ctx, line[0], line[1], line[2], line[3], core, coreWidth, true);
+            }
+         }
+      }
+   }
+
    private void drawMarker(class_332 ctx, Region region, long now, double distance, double maxDistance) {
       double fade = this.fadeDistance.get()
          ? Math.max(0.22, Math.min(1.0, 1.0 - Math.max(0.0, distance / maxDistance - 0.45) / 0.55))
@@ -174,7 +202,7 @@ public final class ChunkEsp extends Module {
       int soft = alpha(baseColor, this.opacity.get() * fade * 0.28);
 
       int thickness = this.lineWidth.getInt();
-      if (this.style.is("Pulse")) {
+      if (!this.boundaryGlow.get()) {\n      if (this.style.is("Pulse")) {
          float waveRadius = radius + 5.0F + pulse * 8.0F;
          ring(ctx, x, y, waveRadius, alpha(baseColor, this.opacity.get() * fade * (0.18 + pulse * 0.22)), thickness);
       } else if (this.style.is("Wave")) {
@@ -273,6 +301,6 @@ public final class ChunkEsp extends Module {
       }
    }
 
-   private record Region(double chunkX, double chunkZ, int count, double score, boolean favorite, ChunkResult.Status status) {
+   private record Region(double chunkX, double chunkZ, int count, double score, boolean favorite, ChunkResult.Status status, List<ChunkResult> chunks) {
    }
 }
