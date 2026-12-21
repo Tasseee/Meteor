@@ -29,6 +29,8 @@ public final class BlockESP extends Module {
       "Rahmen-Stil", "Block-Outline", "Ecken", "Voll", "Leuchten", "Block-Outline", "2D"
    ));
    private final NumberSetting outline = this.add(new NumberSetting("Outline-Stärke", 2.0, 1.0, 5.0, 1.0));
+   private final ModeSetting innerStyle = this.add(new ModeSetting("Innen-Leuchten", "Aus", "Aus", "Leuchten", "Voll"));
+   private final NumberSetting innerOpacity = this.add(new NumberSetting("Innen-Deckkraft", 0.22, 0.05, 0.65, 0.05));
    private final ColorSetting color = this.add(new ColorSetting("Farbe", 0x62D8FF));
    private final BoolSetting customSelection = this.add(new BoolSetting("Eigene Blockauswahl verwenden", false));
    private final ListSetting blockIds = this.add(new ListSetting("Eigene Block-IDs"));
@@ -150,6 +152,11 @@ public final class BlockESP extends Module {
          boolean smooth = !this.style.is("Voll");
 
          for (class_238 box : this.found) {
+            if (!this.innerStyle.is("Aus")) {
+               float opacity = (float)this.innerOpacity.get() * (this.innerStyle.is("Leuchten") ? 0.55F : 1.0F);
+               int fill = (Math.max(1, Math.min(255, Math.round(opacity * 255.0F))) << 24) | rgb;
+               Draw.fillProjectedBounds(ctx, box, fill);
+            }
             if (this.style.is("2D")) {
                Esp2DRenderer.draw(ctx, box, argb, thickness, 35, true);
                continue;
