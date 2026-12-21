@@ -2,7 +2,6 @@ package dev.nightfall.modules;
 
 import dev.nightfall.module.ModuleManager;
 import dev.nightfall.module.setting.BoolSetting;
-import dev.nightfall.module.setting.NumberSetting;
 import net.minecraft.class_2586;
 import net.minecraft.class_2595;
 import net.minecraft.class_2609;
@@ -18,7 +17,6 @@ public class StorageEsp extends BlockEntityEsp {
    private final BoolSetting ender = this.add(new BoolSetting("Ender Chest", false));
    private final BoolSetting hoppers = this.add(new BoolSetting("Hopper", false));
    private final BoolSetting furnaces = this.add(new BoolSetting("Furnace", false));
-   private final NumberSetting nameSize = this.add(new NumberSetting("Namensgröße", 1.0, 0.5, 2.5, 0.1));
 
    public StorageEsp() {
       super("StorageESP", "Markiert Kisten, Fasser, Shulker u. a.", 96, 256, 16096779);
@@ -27,11 +25,6 @@ public class StorageEsp extends BlockEntityEsp {
    @Override
    protected boolean mergeAdjacent() {
       return true;
-   }
-
-   @Override
-   protected float labelScale() {
-      return this.nameSize.get().floatValue();
    }
 
    @Override
