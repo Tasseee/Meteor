@@ -19,6 +19,7 @@ public abstract class BlockEntityEsp extends EspBase {
    private final List<class_2338> cache = new ArrayList<>();
    private final List<class_238> boxes = new ArrayList<>();
    private final List<Integer> groupCounts = new ArrayList<>();
+   private final List<String> groupDetails = new ArrayList<>();
    private int timer;
 
    protected BlockEntityEsp(String n, String d, int r, int mr, int rgb) {
@@ -43,6 +44,7 @@ public abstract class BlockEntityEsp extends EspBase {
       this.cache.clear();
       this.boxes.clear();
       this.groupCounts.clear();
+      this.groupDetails.clear();
    }
 
    @Override
@@ -82,6 +84,7 @@ public abstract class BlockEntityEsp extends EspBase {
                            this.cache.add(bp.method_10062());
                            this.boxes.add(new class_238(bp));
                            this.groupCounts.add(1);
+                           this.groupDetails.add("");
                         }
                      }
                   }
@@ -116,6 +119,7 @@ public abstract class BlockEntityEsp extends EspBase {
       List<class_2338> mergedPositions = new ArrayList<>();
       List<class_238> mergedBoxes = new ArrayList<>();
       List<Integer> mergedCounts = new ArrayList<>();
+      List<String> mergedDetails = new ArrayList<>();
       int[][] directions = {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
 
       for (class_2338 seed : this.cache) {
@@ -125,10 +129,16 @@ public abstract class BlockEntityEsp extends EspBase {
          int minX = seed.method_10263(), minY = seed.method_10264(), minZ = seed.method_10260();
          int maxX = minX, maxY = minY, maxZ = minZ;
          int count = 0;
+         java.util.Map<String, Integer> types = new java.util.LinkedHashMap<>();
 
          while (!queue.isEmpty()) {
             class_2338 current = queue.removeFirst();
             count++;
+            class_2586 blockEntity = mc.field_1687.method_8321(current);
+            if (blockEntity != null) {
+               String type = this.nameOf(blockEntity);
+               types.put(type, types.getOrDefault(type, 0) + 1);
+            }
             minX = Math.min(minX, current.method_10263());
             minY = Math.min(minY, current.method_10264());
             minZ = Math.min(minZ, current.method_10260());
@@ -145,6 +155,12 @@ public abstract class BlockEntityEsp extends EspBase {
          mergedPositions.add(seed);
          mergedBoxes.add(new class_238(minX, minY, minZ, maxX + 1.0, maxY + 1.0, maxZ + 1.0));
          mergedCounts.add(count);
+         StringBuilder details = new StringBuilder();
+         for (java.util.Map.Entry<String, Integer> entry : types.entrySet()) {
+            if (details.length() > 0) details.append("  •  ");
+            details.append(entry.getKey()).append(": ").append(entry.getValue());
+         }
+         mergedDetails.add(details.toString());
       }
 
       this.cache.clear();
@@ -153,6 +169,8 @@ public abstract class BlockEntityEsp extends EspBase {
       this.boxes.addAll(mergedBoxes);
       this.groupCounts.clear();
       this.groupCounts.addAll(mergedCounts);
+      this.groupDetails.clear();
+      this.groupDetails.addAll(mergedDetails);
    }
 
    @Override
@@ -160,17 +178,48 @@ public abstract class BlockEntityEsp extends EspBase {
       if (mc.field_1687 != null && mc.field_1724 != null && Projection.valid()) {
          int n = this.cache.size();
          int shown = 0;
+         int infoIndex = -1;
          for (int i = 0; i < n && shown < this.maxObjects.getInt() && !this.capReached(); i++) {
             class_2338 bp = this.cache.get(i);
             class_2586 be = mc.field_1687.method_8321(bp);
             if (be != null && this.accept(be)) {
-               double d = Math.sqrt(bp.method_40081(Projection.eyeX(), Projection.eyeY(), Projection.eyeZ()));
                int count = i < this.groupCounts.size() ? this.groupCounts.get(i) : 1;
-               String name = count > 1 ? count + " Blöcke" : this.nameOf(be);
-               this.drawTarget(ctx, this.boxes.get(i), this.label(name, d), this.color.rgb());
+               this.drawTarget(ctx, this.boxes.get(i), null, this.color.rgb());
+               if (infoIndex < 0 && count >= 3) infoIndex = i;
                shown++;
             }
          }
+         if (infoIndex >= 0) this.drawStorageInfo(ctx, infoIndex);
+      }
+   }
+
+   private void drawStorageInfo(class_332 ctx, int index) {
+      class_2338 pos = this.cache.get(index);
+      int count = index < this.groupCounts.size() ? this.groupCounts.get(index) : 1;
+      double distance = Math.sqrt(pos.method_40081(Projection.eyeX(), Projection.eyeY(), Projection.eyeZ()));
+      String details = index < this.groupDetails.size() ? this.groupDetails.get(index) : "";
+      java.util.List<String> lines = new java.util.ArrayList<>();
+      lines.add("Storage-Übersicht");
+      lines.add(count + " verbundene Blöcke");
+      if (!details.isEmpty()) {
+         for (String part : details.split("  •  ")) lines.add(part);
+      }
+      lines.add("Position: " + pos.method_10263() + " " + pos.method_10264() + " " + pos.method_10260());
+      lines.add("Entfernung: " + String.format(java.util.Locale.ROOT, "%.1f", distance) + " m");
+
+      int width = 0;
+      for (String line : lines) width = Math.max(width, mc.field_1772.method_1727(line));
+      int panelWidth = width + 16;
+      int panelHeight = lines.size() * 11 + 12;
+      int x = Math.min(Projection.width() - panelWidth - 4, Projection.width() / 2 + 14);
+      int y = Math.min(Projection.height() - panelHeight - 4, Projection.height() / 2 + 14);
+      x = Math.max(4, x);
+      y = Math.max(4, y);
+      ctx.method_25294(x, y, x + panelWidth, y + panelHeight, 0xE6101018);
+      ctx.method_25294(x, y, x + 2, y + panelHeight, this.color.rgb());
+      for (int i = 0; i < lines.size(); i++) {
+         int color = i == 0 ? 0xFFFFFFFF : 0xFFD0D0DA;
+         ctx.method_51433(mc.field_1772, lines.get(i), x + 8, y + 6 + i * 11, color, true);
       }
    }
 
