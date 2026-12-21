@@ -52,6 +52,7 @@ public abstract class BlockEntityEsp extends EspBase {
       this.cache.clear();
       this.boxes.clear();
       this.groupCounts.clear();
+      this.groupDetails.clear();
       this.timer = 0;
    }
 
@@ -62,6 +63,7 @@ public abstract class BlockEntityEsp extends EspBase {
          this.cache.clear();
          this.boxes.clear();
          this.groupCounts.clear();
+         this.groupDetails.clear();
          int r = this.range.getInt();
          class_4184 camera = mc.field_1773.method_19418();
          class_243 origin = camera != null && camera.method_19332() ? camera.method_71156() : mc.field_1724.method_33571();
