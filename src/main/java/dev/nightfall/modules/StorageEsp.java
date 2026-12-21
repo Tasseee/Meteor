@@ -17,6 +17,8 @@ public class StorageEsp extends BlockEntityEsp {
    private final BoolSetting ender = this.add(new BoolSetting("Ender Chest", false));
    private final BoolSetting hoppers = this.add(new BoolSetting("Hopper", false));
    private final BoolSetting furnaces = this.add(new BoolSetting("Furnace", false));
+   private final ModeSetting innerStyle = this.add(new ModeSetting("Innen-Leuchten", "Leuchten", "Aus", "Leuchten", "Voll"));
+   private final NumberSetting innerOpacity = this.add(new NumberSetting("Innen-Deckkraft", 0.22, 0.05, 0.65, 0.05));
 
    public StorageEsp() {
       super("StorageESP", "Markiert Kisten, Fasser, Shulker u. a.", 96, 256, 16096779);
@@ -25,6 +27,14 @@ public class StorageEsp extends BlockEntityEsp {
    @Override
    protected boolean mergeAdjacent() {
       return true;
+   }
+
+   @Override
+   protected int innerFillColor() {
+      if (this.innerStyle.is("Aus")) return 0;
+      float opacity = (float)this.innerOpacity.get() * (this.innerStyle.is("Leuchten") ? 0.55F : 1.0F);
+      int alpha = Math.max(1, Math.min(255, Math.round(opacity * 255.0F)));
+      return (alpha << 24) | this.color.rgb();
    }
 
    @Override
