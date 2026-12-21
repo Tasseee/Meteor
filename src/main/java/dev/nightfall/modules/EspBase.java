@@ -54,6 +54,9 @@ public abstract class EspBase extends Module {
       return Theme.withAlpha(rgb, alpha);
    }
 
+   /** Optional translucent fill rendered inside the projected ESP bounds. */
+   protected int innerFillColor() { return 0; }
+
    protected int effectiveThickness() {
       return this.thickness.getInt();
    }
@@ -95,6 +98,8 @@ public abstract class EspBase extends Module {
                   box.field_1323 + offsetX, box.field_1322 + offsetY, box.field_1321 + offsetZ,
                   box.field_1320 + offsetX, box.field_1325 + offsetY, box.field_1324 + offsetZ
                );
+               int inner = this.innerFillColor();
+               if (inner != 0) Draw.fillProjectedBounds(ctx, renderBox, inner);
                if (this.style.is("2D")) {
                   // Match the rounded, filled and softly glowing EntityESP 2D look.
                   shown = Esp2DRenderer.draw(ctx, renderBox, col, this.effectiveThickness(), 35, true);
