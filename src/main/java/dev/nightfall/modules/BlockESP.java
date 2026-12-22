@@ -153,7 +153,7 @@ public final class BlockESP extends Module {
 
          for (class_238 box : this.found) {
             if (!this.innerStyle.is("Aus")) {
-               float opacity = (float)this.innerOpacity.get() * (this.innerStyle.is("Leuchten") ? 0.55F : 1.0F);
+               float opacity = this.innerOpacity.get().floatValue() * (this.innerStyle.is("Leuchten") ? 0.55F : 1.0F);
                int fill = (Math.max(1, Math.min(255, Math.round(opacity * 255.0F))) << 24) | rgb;
                Draw.fillProjectedBounds(ctx, box, fill);
             }
