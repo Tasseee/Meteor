@@ -34,7 +34,7 @@ public class StorageEsp extends BlockEntityEsp {
    @Override
    protected int innerFillColor() {
       if (this.innerStyle.is("Aus")) return 0;
-      float opacity = (float)this.innerOpacity.get() * (this.innerStyle.is("Leuchten") ? 0.55F : 1.0F);
+      float opacity = this.innerOpacity.get().floatValue() * (this.innerStyle.is("Leuchten") ? 0.55F : 1.0F);
       int alpha = Math.max(1, Math.min(255, Math.round(opacity * 255.0F)));
       return (alpha << 24) | this.color.rgb();
    }
