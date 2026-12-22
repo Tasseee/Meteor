@@ -4,10 +4,18 @@ import net.minecraft.class_1297;
 import net.minecraft.class_1299;
 import net.minecraft.class_2378;
 import net.minecraft.class_7923;
+import dev.nightfall.module.setting.BoolSetting;
+import dev.nightfall.module.setting.ListSetting;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
 public class EntityEsp extends EntityScanEsp {
+   private final BoolSetting customSelection = this.add(new BoolSetting("Eigene Entity-Auswahl verwenden", false));
+   private final ListSetting entityIds = this.add(new ListSetting("Entity-Index öffnen"));
+   private final List<String> allEntityIds = new ArrayList<>();
    private static final Set<String> ALLOWED_ENTITY_TYPES = Set.of(
       "minecraft:armor_stand",
       "minecraft:item_frame",
@@ -22,7 +30,34 @@ public class EntityEsp extends EntityScanEsp {
    );
 
    public EntityEsp() {
-      super("EntityESP", "Zeigt ausgewaehlte Tiere, Villager, Golems, Armor Stands, Item Frames, Enderperlen und Boote.", 128, 512, 16096779);
+      super("EntityESP", "Zeigt ausgewaehlte Entities aus dem vollständigen Entity-Index.", 128, 512, 16096779);
+      for (class_1299<?> type : class_7923.field_41177) {
+         var id = class_7923.field_41177.method_10221(type);
+         if (id != null) this.allEntityIds.add(id.toString().toLowerCase(Locale.ROOT));
+      }
+      Collections.sort(this.allEntityIds);
+   }
+
+   public List<String> allEntityIds() {
+      return this.allEntityIds;
+   }
+
+   public boolean isEntitySelected(String id) {
+      return this.entityIds.has(id);
+   }
+
+   public long selectedEntityCount() {
+      return this.entityIds.get().size();
+   }
+
+   public void toggleEntity(String id) {
+      this.customSelection.set(true);
+      if (!this.entityIds.remove(id)) this.entityIds.add(id);
+   }
+
+   public void clearEntitySelection() {
+      this.customSelection.set(true);
+      this.entityIds.get().clear();
    }
 
    @Override
@@ -35,6 +70,7 @@ public class EntityEsp extends EntityScanEsp {
          if (identifier == null) return false;
 
          String id = identifier.toString().toLowerCase(Locale.ROOT);
+         if (this.customSelection.get()) return this.entityIds.has(id);
          return ALLOWED_ENTITY_TYPES.contains(id)
             || id.equals("minecraft:boat")
             || id.endsWith("_boat")
