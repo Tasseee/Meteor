@@ -2,6 +2,8 @@ package dev.nightfall.modules;
 
 import dev.nightfall.module.ModuleManager;
 import dev.nightfall.module.setting.BoolSetting;
+import dev.nightfall.module.setting.ModeSetting;
+import dev.nightfall.module.setting.NumberSetting;
 import net.minecraft.class_2586;
 import net.minecraft.class_2595;
 import net.minecraft.class_2609;
