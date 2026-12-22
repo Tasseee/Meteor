@@ -23,6 +23,7 @@ public abstract class BlockEntityEsp extends EspBase {
    private final List<class_238> boxes = new ArrayList<>();
    private final List<Integer> groupCounts = new ArrayList<>();
    private final List<String> groupDetails = new ArrayList<>();
+   private final List<java.util.Map<String, class_1799>> groupBlockIcons = new ArrayList<>();
    private final List<Set<class_2338>> groupMembers = new ArrayList<>();
    private int timer;
 
@@ -134,6 +135,7 @@ public abstract class BlockEntityEsp extends EspBase {
       List<class_238> mergedBoxes = new ArrayList<>();
       List<Integer> mergedCounts = new ArrayList<>();
       List<String> mergedDetails = new ArrayList<>();
+      List<java.util.Map<String, class_1799>> mergedBlockIcons = new ArrayList<>();
       List<Set<class_2338>> mergedMembers = new ArrayList<>();
       int[][] directions = {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
 
@@ -146,6 +148,7 @@ public abstract class BlockEntityEsp extends EspBase {
          int count = 0;
          Set<class_2338> members = new HashSet<>();
          java.util.Map<String, Integer> types = new java.util.LinkedHashMap<>();
+         java.util.Map<String, class_1799> typeIcons = new java.util.LinkedHashMap<>();
 
          while (!queue.isEmpty()) {
             class_2338 current = queue.removeFirst();
@@ -155,6 +158,10 @@ public abstract class BlockEntityEsp extends EspBase {
             if (blockEntity != null) {
                String type = this.nameOf(blockEntity);
                types.put(type, types.getOrDefault(type, 0) + 1);
+               if (!typeIcons.containsKey(type)) {
+                  class_1799 blockIcon = new class_1799(mc.field_1687.method_8320(current).method_26204().method_8389());
+                  typeIcons.put(type, blockIcon);
+               }
             }
             minX = Math.min(minX, current.method_10263());
             minY = Math.min(minY, current.method_10264());
@@ -178,6 +185,7 @@ public abstract class BlockEntityEsp extends EspBase {
             details.append(entry.getKey()).append(": ").append(entry.getValue());
          }
          mergedDetails.add(details.toString());
+         mergedBlockIcons.add(typeIcons);
          mergedMembers.add(members);
       }
 
@@ -189,6 +197,8 @@ public abstract class BlockEntityEsp extends EspBase {
       this.groupCounts.addAll(mergedCounts);
       this.groupDetails.clear();
       this.groupDetails.addAll(mergedDetails);
+      this.groupBlockIcons.clear();
+      this.groupBlockIcons.addAll(mergedBlockIcons);
       this.groupMembers.clear();
       this.groupMembers.addAll(mergedMembers);
    }
@@ -226,8 +236,10 @@ public abstract class BlockEntityEsp extends EspBase {
       lines.add(count + " verbundene Blöcke");
 
       String details = index < this.groupDetails.size() ? this.groupDetails.get(index) : "";
+      java.util.Map<String, class_1799> blockIcons = index < this.groupBlockIcons.size()
+         ? this.groupBlockIcons.get(index) : java.util.Map.of();
       if (!details.isEmpty()) {
-         for (String part : details.split("  •  ")) lines.add("▣ " + part);
+         for (String part : details.split("  •  ")) lines.add(part);
       }
 
       java.util.Map<String, Integer> contents = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
@@ -273,7 +285,16 @@ public abstract class BlockEntityEsp extends EspBase {
       for (int i = 0; i < lines.size(); i++) {
          int color = i == 0 ? 0xFFFFFFFF : 0xFFD0D0DA;
          int textX = x + 8;
-         if (i >= inventoryStartLine && i < inventoryStartLine + itemIcons.size()) {
+         int blockTypeStart = 2;
+         int blockTypeEnd = blockTypeStart + (details.isEmpty() ? 0 : details.split("  •  ").length);
+         if (i >= blockTypeStart && i < blockTypeEnd) {
+            String typeName = lines.get(i).split(":")[0];
+            class_1799 blockIcon = blockIcons.get(typeName);
+            if (blockIcon != null) {
+               ctx.method_51427(blockIcon, x + 7, y + 5 + i * 12);
+               textX = x + 26;
+            }
+         } else if (i >= inventoryStartLine && i < inventoryStartLine + itemIcons.size()) {
             class_1799 iconStack = itemIcons.get(itemIndex++);
             if (iconStack != null) {
                ctx.method_51427(iconStack, x + 7, y + 5 + i * 12);
