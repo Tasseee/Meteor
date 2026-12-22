@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.class_1297;
+import net.minecraft.class_3966;
 import net.minecraft.class_1309;
 import net.minecraft.class_238;
 import net.minecraft.class_332;
@@ -105,17 +106,21 @@ public abstract class EntityScanEsp extends EspBase {
             this.buf.sort(BY_DIST);
          }
 
+         class_1297 aimedEntity = mc.field_1765 instanceof class_3966 entityHit
+            ? entityHit.method_17782() : null;
          int count = Math.min(this.buf.size(), this.maxObjects.getInt());
          for (int i = 0; i < count && !this.capReached(); i++) {
             RenderTarget target = this.buf.get(i);
             class_1297 entity = target.entity();
-            String label = this.label(this.nameOf(entity), Math.sqrt(target.distanceSquared()));
-            if (this.health.get() && entity instanceof class_1309 living) {
-               label = label + " " + Math.round(living.method_6032()) + "hp";
+            String label = null;
+            if (entity == aimedEntity) {
+               label = this.label(this.nameOf(entity), Math.sqrt(target.distanceSquared()));
+               if (this.health.get() && entity instanceof class_1309 living) {
+                  label = label + " " + Math.round(living.method_6032()) + "hp";
+               }
             }
 
-            // Render boxes and tracers through the HUD renderer. This avoids
-            // incomplete world-line vertices while preserving ESP functionality.
+            // Keep every selected entity's ESP box visible; show its info only while aimed at.
             this.drawTarget(ctx, target.box(), label, this.colorForEntity(entity));
          }
       }
