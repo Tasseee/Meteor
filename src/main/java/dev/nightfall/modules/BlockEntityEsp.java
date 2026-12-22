@@ -244,6 +244,7 @@ public abstract class BlockEntityEsp extends EspBase {
       }
 
       lines.add("Inhalt:");
+      int inventoryStartLine = lines.size();
       if (contents.isEmpty()) {
          lines.add("Keine Items / Inventar nicht lesbar");
       } else {
@@ -269,7 +270,7 @@ public abstract class BlockEntityEsp extends EspBase {
       for (int i = 0; i < lines.size(); i++) {
          int color = i == 0 ? 0xFFFFFFFF : 0xFFD0D0DA;
          int textX = x + 8;
-         if (i >= 3 && i < 3 + itemIcons.size()) {
+         if (i >= inventoryStartLine && i < inventoryStartLine + itemIcons.size()) {
             class_1799 iconStack = itemIcons.get(itemIndex++);
             if (iconStack != null) {
                ctx.method_51427(iconStack, x + 7, y + 5 + i * 12);
