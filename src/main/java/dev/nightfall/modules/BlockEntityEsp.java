@@ -14,12 +14,14 @@ import net.minecraft.class_2586;
 import net.minecraft.class_2818;
 import net.minecraft.class_332;
 import net.minecraft.class_4184;
+import net.minecraft.class_3965;
 
 public abstract class BlockEntityEsp extends EspBase {
    private final List<class_2338> cache = new ArrayList<>();
    private final List<class_238> boxes = new ArrayList<>();
    private final List<Integer> groupCounts = new ArrayList<>();
    private final List<String> groupDetails = new ArrayList<>();
+   private final List<Set<class_2338>> groupMembers = new ArrayList<>();
    private int timer;
 
    protected BlockEntityEsp(String n, String d, int r, int mr, int rgb) {
@@ -45,6 +47,7 @@ public abstract class BlockEntityEsp extends EspBase {
       this.boxes.clear();
       this.groupCounts.clear();
       this.groupDetails.clear();
+      this.groupMembers.clear();
    }
 
    @Override
@@ -64,6 +67,7 @@ public abstract class BlockEntityEsp extends EspBase {
          this.boxes.clear();
          this.groupCounts.clear();
          this.groupDetails.clear();
+         this.groupMembers.clear();
          int r = this.range.getInt();
          class_4184 camera = mc.field_1773.method_19418();
          class_243 origin = camera != null && camera.method_19332() ? camera.method_71156() : mc.field_1724.method_33571();
@@ -87,6 +91,7 @@ public abstract class BlockEntityEsp extends EspBase {
                            this.boxes.add(new class_238(bp));
                            this.groupCounts.add(1);
                            this.groupDetails.add("");
+                           this.groupMembers.add(Set.of(bp.method_10062()));
                         }
                      }
                   }
@@ -100,14 +105,18 @@ public abstract class BlockEntityEsp extends EspBase {
          if (!order.isEmpty()) {
             List<class_2338> sortedPositions = new ArrayList<>(this.cache.size());
             List<class_238> sortedBoxes = new ArrayList<>(this.boxes.size());
+            List<Set<class_2338>> sortedMembers = new ArrayList<>(this.groupMembers.size());
             for (int i : order) {
                sortedPositions.add(this.cache.get(i));
                sortedBoxes.add(this.boxes.get(i));
+               sortedMembers.add(this.groupMembers.get(i));
             }
             this.cache.clear();
             this.cache.addAll(sortedPositions);
             this.boxes.clear();
             this.boxes.addAll(sortedBoxes);
+            this.groupMembers.clear();
+            this.groupMembers.addAll(sortedMembers);
          }
 
          if (this.mergeAdjacent() && this.cache.size() > 1) {
@@ -122,6 +131,7 @@ public abstract class BlockEntityEsp extends EspBase {
       List<class_238> mergedBoxes = new ArrayList<>();
       List<Integer> mergedCounts = new ArrayList<>();
       List<String> mergedDetails = new ArrayList<>();
+      List<Set<class_2338>> mergedMembers = new ArrayList<>();
       int[][] directions = {{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
 
       for (class_2338 seed : this.cache) {
@@ -131,10 +141,12 @@ public abstract class BlockEntityEsp extends EspBase {
          int minX = seed.method_10263(), minY = seed.method_10264(), minZ = seed.method_10260();
          int maxX = minX, maxY = minY, maxZ = minZ;
          int count = 0;
+         Set<class_2338> members = new HashSet<>();
          java.util.Map<String, Integer> types = new java.util.LinkedHashMap<>();
 
          while (!queue.isEmpty()) {
             class_2338 current = queue.removeFirst();
+            members.add(current.method_10062());
             count++;
             class_2586 blockEntity = mc.field_1687.method_8321(current);
             if (blockEntity != null) {
@@ -163,6 +175,7 @@ public abstract class BlockEntityEsp extends EspBase {
             details.append(entry.getKey()).append(": ").append(entry.getValue());
          }
          mergedDetails.add(details.toString());
+         mergedMembers.add(members);
       }
 
       this.cache.clear();
@@ -173,25 +186,27 @@ public abstract class BlockEntityEsp extends EspBase {
       this.groupCounts.addAll(mergedCounts);
       this.groupDetails.clear();
       this.groupDetails.addAll(mergedDetails);
+      this.groupMembers.clear();
+      this.groupMembers.addAll(mergedMembers);
    }
 
    @Override
    public void renderHud(class_332 ctx) {
-      if (mc.field_1687 != null && mc.field_1724 != null && Projection.valid()) {
-         int n = this.cache.size();
-         int shown = 0;
-         int infoIndex = -1;
-         for (int i = 0; i < n && shown < this.maxObjects.getInt() && !this.capReached(); i++) {
-            class_2338 bp = this.cache.get(i);
-            class_2586 be = mc.field_1687.method_8321(bp);
-            if (be != null && this.accept(be)) {
-               int count = i < this.groupCounts.size() ? this.groupCounts.get(i) : 1;
-               this.drawTarget(ctx, this.boxes.get(i), null, this.color.rgb());
-               if (infoIndex < 0 && count >= 3) infoIndex = i;
-               shown++;
-            }
-         }
-         if (infoIndex >= 0) this.drawStorageInfo(ctx, infoIndex);
+      if (mc.field_1687 == null || mc.field_1724 == null || !Projection.valid()) return;
+      if (!(mc.field_1765 instanceof class_3965 hit)) return;
+
+      class_2338 aimedBlock = hit.method_17777().method_10062();
+      for (int i = 0; i < this.cache.size(); i++) {
+         Set<class_2338> members = i < this.groupMembers.size()
+            ? this.groupMembers.get(i) : Set.of(this.cache.get(i));
+         if (!members.contains(aimedBlock)) continue;
+
+         class_2586 be = mc.field_1687.method_8321(aimedBlock);
+         if (be == null || !this.accept(be)) return;
+         this.drawTarget(ctx, this.boxes.get(i), null, this.color.rgb());
+         int count = i < this.groupCounts.size() ? this.groupCounts.get(i) : 1;
+         if (count >= 3) this.drawStorageInfo(ctx, i);
+         return;
       }
    }
 
