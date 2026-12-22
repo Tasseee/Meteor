@@ -196,8 +196,13 @@ public abstract class BlockEntityEsp extends EspBase {
    @Override
    public void renderHud(class_332 ctx) {
       if (mc.field_1687 == null || mc.field_1724 == null || !Projection.valid()) return;
-      if (!(mc.field_1765 instanceof class_3965 hit)) return;
 
+      // ESP boxes stay visible at all times; only the detailed info panel is target-gated.
+      for (int i = 0; i < this.boxes.size(); i++) {
+         this.drawTarget(ctx, this.boxes.get(i), null, this.color.rgb());
+      }
+
+      if (!(mc.field_1765 instanceof class_3965 hit)) return;
       class_2338 aimedBlock = hit.method_17777().method_10062();
       for (int i = 0; i < this.cache.size(); i++) {
          Set<class_2338> members = i < this.groupMembers.size()
@@ -206,7 +211,6 @@ public abstract class BlockEntityEsp extends EspBase {
 
          class_2586 be = mc.field_1687.method_8321(aimedBlock);
          if (be == null || !this.accept(be)) return;
-         this.drawTarget(ctx, this.boxes.get(i), null, this.color.rgb());
          int count = i < this.groupCounts.size() ? this.groupCounts.get(i) : 1;
          if (count >= 3) this.drawStorageInfo(ctx, i);
          return;
