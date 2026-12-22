@@ -13,6 +13,7 @@ import dev.nightfall.module.setting.NumberSetting;
 import dev.nightfall.module.setting.Setting;
 import dev.nightfall.module.setting.StringSetting;
 import dev.nightfall.modules.GUITheme;
+import dev.nightfall.modules.EntityEsp;
 import dev.nightfall.util.Keys;
 import dev.nightfall.util.Theme;
 import java.util.ArrayList;
@@ -723,9 +724,14 @@ public class ClickGuiScreen extends class_437 {
             this.clickL = false;
          }
       } else if (setting instanceof ListSetting list) {
-         String valuex = list.get().size() + " Einträge";
+         String valuex = list.get().size() + " Einträge · öffnen";
          ctx.method_51433(mc.field_1772, list.getName(), x + 9, y + 6, Theme.TEXT_DIM, false);
-         ctx.method_51433(mc.field_1772, valuex, x + w - 9 - mc.field_1772.method_1727(valuex), y + 6, Theme.TEXT_DIM, false);
+         ctx.method_51433(mc.field_1772, valuex, x + w - 9 - mc.field_1772.method_1727(valuex), y + 6, Theme.ACCENT, false);
+         if (over && this.clickL && "Entity-Index öffnen".equals(list.getName())) {
+            this.clickL = false;
+            this.searchFocus = false;
+            class_310.method_1551().method_1507(new EntityPickerScreen(this));
+         }
       }
    }
 
