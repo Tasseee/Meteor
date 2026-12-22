@@ -13,6 +13,7 @@ import java.util.List;
 import net.minecraft.class_1297;
 import net.minecraft.class_3966;
 import net.minecraft.class_1309;
+import net.minecraft.class_1684;
 import net.minecraft.class_238;
 import net.minecraft.class_332;
 
@@ -112,8 +113,14 @@ public abstract class EntityScanEsp extends EspBase {
          for (int i = 0; i < count && !this.capReached(); i++) {
             RenderTarget target = this.buf.get(i);
             class_1297 entity = target.entity();
-            // Keep every selected entity's ESP box visible without floating labels.
-            this.drawTarget(ctx, target.box(), null, this.colorForEntity(entity));
+            // Ender pearls show the thrower's name directly beside the pearl.
+            String pearlOwnerLabel = null;
+            if (entity instanceof class_1684 pearl) {
+               class_1297 owner = pearl.method_24921();
+               String ownerName = owner == null ? "Unbekannt" : this.nameOf(owner);
+               pearlOwnerLabel = "Ender Pearl · " + ownerName;
+            }
+            this.drawTarget(ctx, target.box(), pearlOwnerLabel, this.colorForEntity(entity));
             if (entity == aimedEntity) this.drawEntityInfo(ctx, entity, target.distanceSquared());
          }
       }
