@@ -50,6 +50,7 @@ public abstract class BlockEntityEsp extends EspBase {
       this.boxes.clear();
       this.groupCounts.clear();
       this.groupDetails.clear();
+      this.groupBlockIcons.clear();
       this.groupMembers.clear();
    }
 
@@ -59,6 +60,7 @@ public abstract class BlockEntityEsp extends EspBase {
       this.boxes.clear();
       this.groupCounts.clear();
       this.groupDetails.clear();
+      this.groupBlockIcons.clear();
       this.groupMembers.clear();
       this.timer = 0;
    }
