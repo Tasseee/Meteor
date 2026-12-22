@@ -11,6 +11,8 @@ import net.minecraft.class_2338;
 import net.minecraft.class_238;
 import net.minecraft.class_243;
 import net.minecraft.class_2586;
+import net.minecraft.class_1263;
+import net.minecraft.class_1799;
 import net.minecraft.class_2818;
 import net.minecraft.class_332;
 import net.minecraft.class_4184;
@@ -56,6 +58,7 @@ public abstract class BlockEntityEsp extends EspBase {
       this.boxes.clear();
       this.groupCounts.clear();
       this.groupDetails.clear();
+      this.groupMembers.clear();
       this.timer = 0;
    }
 
@@ -214,29 +217,66 @@ public abstract class BlockEntityEsp extends EspBase {
       class_2338 pos = this.cache.get(index);
       int count = index < this.groupCounts.size() ? this.groupCounts.get(index) : 1;
       double distance = Math.sqrt(pos.method_40081(Projection.eyeX(), Projection.eyeY(), Projection.eyeZ()));
-      String details = index < this.groupDetails.size() ? this.groupDetails.get(index) : "";
       java.util.List<String> lines = new java.util.ArrayList<>();
+      java.util.List<class_1799> itemIcons = new java.util.ArrayList<>();
       lines.add("Storage-Übersicht");
       lines.add(count + " verbundene Blöcke");
+
+      String details = index < this.groupDetails.size() ? this.groupDetails.get(index) : "";
       if (!details.isEmpty()) {
-         for (String part : details.split("  •  ")) lines.add(part);
+         for (String part : details.split("  •  ")) lines.add("▣ " + part);
+      }
+
+      java.util.Map<String, Integer> contents = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+      java.util.Map<String, class_1799> iconStacks = new java.util.HashMap<>();
+      Set<class_2338> members = index < this.groupMembers.size()
+         ? this.groupMembers.get(index) : Set.of(pos);
+      for (class_2338 member : members) {
+         class_2586 blockEntity = mc.field_1687.method_8321(member);
+         if (!(blockEntity instanceof class_1263 inventory)) continue;
+         for (int slot = 0; slot < inventory.method_5439(); slot++) {
+            class_1799 stack = inventory.method_5438(slot);
+            if (stack == null || stack.method_7960()) continue;
+            String itemName = stack.method_7964().getString();
+            contents.merge(itemName, stack.method_7947(), Integer::sum);
+            iconStacks.putIfAbsent(itemName, stack.method_7972());
+         }
+      }
+
+      lines.add("Inhalt:");
+      if (contents.isEmpty()) {
+         lines.add("Keine Items / Inventar nicht lesbar");
+      } else {
+         for (java.util.Map.Entry<String, Integer> entry : contents.entrySet()) {
+            lines.add(entry.getKey() + " x" + entry.getValue());
+            itemIcons.add(iconStacks.get(entry.getKey()));
+         }
       }
       lines.add("Position: " + pos.method_10263() + " " + pos.method_10264() + " " + pos.method_10260());
       lines.add("Entfernung: " + String.format(java.util.Locale.ROOT, "%.1f", distance) + " m");
 
       int width = 0;
       for (String line : lines) width = Math.max(width, mc.field_1772.method_1727(line));
-      int panelWidth = width + 16;
-      int panelHeight = lines.size() * 11 + 12;
+      int panelWidth = width + 26;
+      int panelHeight = lines.size() * 12 + 12;
       int x = Math.min(Projection.width() - panelWidth - 4, Projection.width() / 2 + 14);
       int y = Math.min(Projection.height() - panelHeight - 4, Projection.height() / 2 + 14);
       x = Math.max(4, x);
       y = Math.max(4, y);
       ctx.method_25294(x, y, x + panelWidth, y + panelHeight, 0xE6101018);
       ctx.method_25294(x, y, x + 2, y + panelHeight, this.color.rgb());
+      int itemIndex = 0;
       for (int i = 0; i < lines.size(); i++) {
          int color = i == 0 ? 0xFFFFFFFF : 0xFFD0D0DA;
-         ctx.method_51433(mc.field_1772, lines.get(i), x + 8, y + 6 + i * 11, color, true);
+         int textX = x + 8;
+         if (i >= 3 && i < 3 + itemIcons.size()) {
+            class_1799 iconStack = itemIcons.get(itemIndex++);
+            if (iconStack != null) {
+               ctx.method_51427(iconStack, x + 7, y + 5 + i * 12);
+               textX = x + 26;
+            }
+         }
+         ctx.method_51433(mc.field_1772, lines.get(i), textX, y + 6 + i * 12, color, true);
       }
    }
 
