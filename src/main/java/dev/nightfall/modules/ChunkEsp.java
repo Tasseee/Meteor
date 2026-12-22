@@ -202,7 +202,8 @@ public final class ChunkEsp extends Module {
       int soft = alpha(baseColor, this.opacity.get() * fade * 0.28);
 
       int thickness = this.lineWidth.getInt();
-      if (!this.boundaryGlow.get()) {\n      if (this.style.is("Pulse")) {
+      if (!this.boundaryGlow.get()) {
+         if (this.style.is("Pulse")) {
          float waveRadius = radius + 5.0F + pulse * 8.0F;
          ring(ctx, x, y, waveRadius, alpha(baseColor, this.opacity.get() * fade * (0.18 + pulse * 0.22)), thickness);
       } else if (this.style.is("Wave")) {
@@ -236,6 +237,8 @@ public final class ChunkEsp extends Module {
          Draw.line(ctx, x + radius - 1.0F, y, x + radius + 3.0F, y, soft, thickness);
          Draw.line(ctx, x, y - radius - 3.0F, x, y - radius + 1.0F, soft, thickness);
          Draw.line(ctx, x, y + radius - 1.0F, x, y + radius + 3.0F, soft, thickness);
+      }
+
       }
 
       String status = region.status == ChunkResult.Status.GONE ? "GONE" : "SUS";
