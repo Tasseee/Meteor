@@ -113,14 +113,17 @@ public abstract class EntityScanEsp extends EspBase {
          for (int i = 0; i < count && !this.capReached(); i++) {
             RenderTarget target = this.buf.get(i);
             class_1297 entity = target.entity();
-            // Ender pearls show the thrower's name directly beside the pearl.
-            String pearlOwnerLabel = null;
+            // Restore the normal entity name + distance label. Ender pearls additionally
+            // identify the player who threw them. The shared label() method respects the
+            // Name and Distanz settings for every entity type.
+            String entityName = this.nameOf(entity);
             if (entity instanceof class_1684 pearl) {
                class_1297 owner = pearl.method_24921();
                String ownerName = owner == null ? "Unbekannt" : this.nameOf(owner);
-               pearlOwnerLabel = "Ender Pearl · " + ownerName;
+               entityName = "Ender Pearl · " + ownerName;
             }
-            this.drawTarget(ctx, target.box(), pearlOwnerLabel, this.colorForEntity(entity));
+            String entityLabel = this.label(entityName, Math.sqrt(target.distanceSquared()));
+            this.drawTarget(ctx, target.box(), entityLabel, this.colorForEntity(entity));
             if (entity == aimedEntity) this.drawEntityInfo(ctx, entity, target.distanceSquared());
          }
       }
