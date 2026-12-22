@@ -211,8 +211,7 @@ public abstract class BlockEntityEsp extends EspBase {
 
          class_2586 be = mc.field_1687.method_8321(aimedBlock);
          if (be == null || !this.accept(be)) return;
-         int count = i < this.groupCounts.size() ? this.groupCounts.get(i) : 1;
-         if (count >= 3) this.drawStorageInfo(ctx, i);
+         this.drawStorageInfo(ctx, i);
          return;
       }
    }
