@@ -69,6 +69,7 @@ public class BaseFinder extends Module {
    private final NumberSetting wLightSources = this.add(new NumberSetting("Gewicht Lichtquellen", 0.8, 0.0, 6.0, 0.1));
    private final NumberSetting wRedstonePattern = this.add(new NumberSetting("Gewicht Redstone-Muster", 1.0, 0.0, 6.0, 0.1));
    private final NumberSetting wFarm = this.add(new NumberSetting("Gewicht Farm-Struktur", 1.0, 0.0, 6.0, 0.1));
+   private final NumberSetting wBuildPattern = this.add(new NumberSetting("Gewicht Bau-Muster", 1.2, 0.0, 6.0, 0.1));
    private final NumberSetting wMobCluster = this.add(new NumberSetting("Gewicht Mob-Cluster", 1.0, 0.0, 6.0, 0.1));
    private final NumberSetting wCluster = this.add(new NumberSetting("Gewicht Lagerzone", 1.5, 0.0, 5.0, 0.1));
    private final NumberSetting clusterWeight = this.add(new NumberSetting("Gewicht Amethyst-Cluster", 0.25, 0.0, 2.0, 0.05));
@@ -365,6 +366,8 @@ public class BaseFinder extends Module {
          int lightSources = 0;
          int redstoneBlocks = 0;
          int farmBlocks = 0;
+         int craftedBuildBlocks = 0;
+         Map<Integer, Integer> buildCells = new HashMap<>();
          int buddingAmethyst = 0;
          int amethystClusters = 0;
          int geodeShell = 0;
@@ -479,6 +482,16 @@ public class BaseFinder extends Module {
                         || blockName.contains("sugar_cane")) {
                         farmBlocks++;
                      }
+
+                     // Crafted building materials are useful human-build signals.
+                     // Natural logs, stone and terrain blocks are deliberately excluded.
+                     if (isCraftedBuildingBlock(blockName)) {
+                        craftedBuildBlocks++;
+                        int bx = x >> 2;
+                        int bz = z >> 2;
+                        int by = y >> 2;
+                        buildCells.merge(bx | bz << 2 | (by + 32) << 4, 1, Integer::sum);
+                     }
                      int localIndex = y * 256 + z * 16 + x;
                      if (state.method_26215()) {
                         air[sectionOffset + localIndex] = 1;
@@ -517,10 +530,14 @@ public class BaseFinder extends Module {
          int tunnelBlocks = tunnelInfo[1];
 
          int maxCell = 0;
+         int maxBuildCell = 0;
          int maxMobCell = this.mobClusterMaxByChunk.getOrDefault(k, 0);
 
          for (int v : cells.values()) {
             maxCell = Math.max(maxCell, v);
+         }
+         for (int v : buildCells.values()) {
+            maxBuildCell = Math.max(maxBuildCell, v);
          }
 
          double cluster = maxCell >= 8 ? (maxCell - 7) * this.wCluster.get() : 0.0;
@@ -528,6 +545,8 @@ public class BaseFinder extends Module {
          double lightScore = lightSources >= 4 ? Math.min(5.0, (lightSources - 3) * this.wLightSources.get() * 0.25) : 0.0;
          double redstonePatternScore = redstoneBlocks >= 5 ? Math.min(6.0, (redstoneBlocks - 4) * this.wRedstonePattern.get() * 0.5) : 0.0;
          double farmScore = farmBlocks >= 12 ? Math.min(5.0, (farmBlocks - 11) * this.wFarm.get() * 0.15) : 0.0;
+         double buildPatternScore = craftedBuildBlocks >= 24 && maxBuildCell >= 8
+            ? Math.min(6.0, (craftedBuildBlocks - 23) * this.wBuildPattern.get() * 0.08 + (maxBuildCell - 7) * this.wBuildPattern.get() * 0.2) : 0.0;
          double mobClusterScore = this.detectMobClusters.get() && maxMobCell >= 5
             ? Math.min(5.0, (maxMobCell - 4) * this.wMobCluster.get()) : 0.0;
          boolean geodeSignature = buddingAmethyst > 0 && amethystClusters > 0 && geodeShell >= 8;
@@ -545,7 +564,7 @@ public class BaseFinder extends Module {
          // independent proof of a base.
          double softHints = tunnelScore * 0.15 + rotatedDeepslateScore * 0.15
             + lightScore * 0.15 + redstonePatternScore * 0.10 + farmScore * 0.10
-            + mobClusterScore * 0.15 + sculkScore * 0.10 + amethystScore * 0.10;
+            + mobClusterScore * 0.15 + sculkScore * 0.10 + amethystScore * 0.10 + buildPatternScore * 0.20;
          double softHintBonus = Math.min(1.5, softHints);
 
          int containerCount = storage + shulker + chest;
@@ -640,6 +659,7 @@ public class BaseFinder extends Module {
          if (lightScore > 0.0) res.reasons.add("Ungewoehnliche Lichtquellen (" + lightSources + ", +" + fmt(lightScore) + ")");
          if (redstonePatternScore > 0.0) res.reasons.add("Redstone-Muster (" + redstoneBlocks + ", +" + fmt(redstonePatternScore) + ")");
          if (farmScore > 0.0) res.reasons.add("Farm-Struktur (" + farmBlocks + ", +" + fmt(farmScore) + ")");
+         if (buildPatternScore > 0.0) res.reasons.add("Gebautes Blockmuster (" + craftedBuildBlocks + " Baubloecke, max. " + maxBuildCell + " pro 4x4x4-Zelle, +" + fmt(buildPatternScore) + ")");
          if (mobClusterScore > 0.0) res.reasons.add("Mob-Cluster (" + maxMobCell + " in 4x4x4, +" + fmt(mobClusterScore) + ")");
 
          if (softHintBonus > 0.0) {
@@ -1284,6 +1304,32 @@ public class BaseFinder extends Module {
          && air[index + 512] == 0
          && air[sideA] == 0
          && air[sideB] == 0;
+   }
+
+   private static boolean isCraftedBuildingBlock(String name) {
+      return name.contains("_planks")
+         || name.contains("_stairs")
+         || name.contains("_slab")
+         || name.contains("_fence")
+         || name.contains("_fence_gate")
+         || name.contains("_wall")
+         || name.contains("_door")
+         || name.contains("_trapdoor")
+         || name.contains("_glass")
+         || name.contains("_glass_pane")
+         || name.contains("_concrete")
+         || name.contains("_terracotta")
+         || name.contains("_wool")
+         || name.contains("_carpet")
+         || name.contains("_bricks")
+         || name.contains("_tiles")
+         || name.contains("_tile")
+         || name.contains("_polished_")
+         || name.contains("_cut_")
+         || name.contains("_chiseled_")
+         || name.contains("_quartz_")
+         || name.contains("_copper_grate")
+         || name.contains("_copper_bulb");
    }
 
    private static String fmt(double value) {
