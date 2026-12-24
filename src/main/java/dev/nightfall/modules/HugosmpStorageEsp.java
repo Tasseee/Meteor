@@ -106,7 +106,10 @@ public final class HugosmpStorageEsp extends Module {
       double maxDistanceSquared = (double)this.range.getInt() * this.range.getInt();
       for (Map.Entry<class_2338, String> entry : this.remembered.entrySet()) {
          class_2338 pos = entry.getKey();
-         if (pos.method_40081(player) > maxDistanceSquared) continue;
+         double dx = pos.method_10263() - player.method_10263();
+         double dy = pos.method_10264() - player.method_10264();
+         double dz = pos.method_10260() - player.method_10260();
+         if (dx * dx + dy * dy + dz * dz > maxDistanceSquared) continue;
          this.visible.add(new MarkedBlock(new class_238(pos), entry.getValue()));
       }
    }
@@ -118,13 +121,6 @@ public final class HugosmpStorageEsp extends Module {
          int rgb = "Deepslate".equals(marked.kind()) ? this.deepslateColor.rgb() : this.stoneColor.rgb();
          Draw.box(ctx, marked.box(), 0xFF000000 | rgb, 2, true);
       }
-   }
-
-   @Override
-   protected void onDisable() {
-      this.remembered.clear();
-      this.visible.clear();
-      this.timer = 0;
    }
 
    @Override
