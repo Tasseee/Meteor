@@ -45,6 +45,7 @@ import dev.nightfall.modules.FriendManager;
 import dev.nightfall.modules.GUITheme;
 import dev.nightfall.modules.HitParticles;
 import dev.nightfall.modules.Hitbox;
+import dev.nightfall.modules.HugosmpStorageEsp;
 import dev.nightfall.modules.InvSee;
 import dev.nightfall.modules.ItemEsp;
 import dev.nightfall.modules.ItemGlow;
@@ -142,6 +143,7 @@ public final class ModuleManager {
       MODULES.add(new SpotifyLyricsHud());
       MODULES.add(new WorldLyrics());
       MODULES.add(new StorageEsp());
+      MODULES.add(new HugosmpStorageEsp());
       MODULES.add(new ParticleTrail());
       MODULES.add(new Trail());
       MODULES.add(new HitParticles());
