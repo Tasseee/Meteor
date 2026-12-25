@@ -92,7 +92,9 @@ import dev.nightfall.modules.WorldLyrics;
 import dev.nightfall.util.Projection;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.class_310;
 import net.minecraft.class_332;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
@@ -100,6 +102,7 @@ import org.lwjgl.glfw.GLFW;
 
 public final class ModuleManager {
    private static final List<Module> MODULES = new ArrayList<>();
+   private static final Map<Class<?>, Module> MODULE_LOOKUP = new HashMap<>();
    private static final boolean[] KEY_DOWN = new boolean[349];
    private static final long[] COMBAT_TICK_AVG_NANOS = new long[5];
    private static final long[] COMBAT_TICK_LAST_NANOS = new long[5];
@@ -114,6 +117,7 @@ public final class ModuleManager {
    public static void init() {
       setCombatTickProfiling(false);
       MODULES.clear();
+      MODULE_LOOKUP.clear();
       MODULES.add(new SafeMode());
       MODULES.add(new TriggerBot());
       MODULES.add(new FriendManager());
@@ -203,6 +207,7 @@ public final class ModuleManager {
       MODULES.add(new TextHuds.Clock());
       MODULES.add(new TextHuds.Direction());
       MODULES.add(new TextHuds.BiomeHud());
+      for (Module module : MODULES) MODULE_LOOKUP.put(module.getClass(), module);
       get(FirstPersonStyle.class).setEnabled(true);
    }
 
@@ -228,7 +233,14 @@ public final class ModuleManager {
    }
 
    public static <T extends Module> T get(Class<T> cls) {
-      for (Module m : MODULES) if (m.getClass() == cls) return (T)m;
+      Module cached = MODULE_LOOKUP.get(cls);
+      if (cached != null) return (T)cached;
+      for (Module m : MODULES) {
+         if (m.getClass() == cls) {
+            MODULE_LOOKUP.put(cls, m);
+            return (T)m;
+         }
+      }
       throw new IllegalStateException("Modul nicht registriert: " + cls.getSimpleName());
    }
 
