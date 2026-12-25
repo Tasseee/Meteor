@@ -137,16 +137,8 @@ public class BaseFinder extends Module {
    }
 
    private boolean isSuppressedChunk(int cx, int cz, boolean requireConfirmedPattern) {
-      // Explicit FakeBases waypoints suppress their containing chunk immediately.
-      for (Waypoint waypoint : WaypointManager.all()) {
-         if (waypoint != null
-            && FakeBases.CATEGORY.equalsIgnoreCase(waypoint.category)
-            && Storage.dim().equals(waypoint.dim)
-            && Math.floorDiv(waypoint.x, 16) == cx
-            && Math.floorDiv(waypoint.z, 16) == cz) {
-            return true;
-         }
-      }
+      // O(1) lookup: do not walk every waypoint for every ESP target.
+      if (WaypointManager.isFakeBaseChunk(Storage.dim(), cx, cz)) return true;
 
       String currentContext = Storage.server() + "_" + Storage.dim();
       if (!currentContext.equals(this.ctxKey)) return false;
