@@ -487,14 +487,17 @@ public class BaseFinder extends Module {
                         farmBlocks++;
                      }
 
-                     // Crafted building materials are useful human-build signals.
-                     // Natural logs, stone and terrain blocks are deliberately excluded.
-                     if (isCraftedBuildingBlock(blockName)) {
+                     // The server can stream a decoy/fake dimension layer above Y=33.
+                     // Only learn build fingerprints below that boundary; this includes
+                     // legitimate underground bases at negative Y and prevents the upper
+                     // fake layer from contaminating the real-world pattern database.
+                     int worldY = w.method_31607() + (sectionIndex << 4) + y;
+                     if (worldY < 33 && isCraftedBuildingBlock(blockName)) {
                         craftedBuildBlocks++;
                         buildBlockTypes.merge(blockName, 1, Integer::sum);
                         int bx = x >> 2;
                         int bz = z >> 2;
-                        int by = y >> 2;
+                        int by = Math.floorDiv(worldY, 4);
                         buildCells.merge(bx | bz << 2 | (by + 32) << 4, 1, Integer::sum);
                      }
                      int localIndex = y * 256 + z * 16 + x;
