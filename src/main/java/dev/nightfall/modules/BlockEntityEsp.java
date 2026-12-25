@@ -37,6 +37,9 @@ public abstract class BlockEntityEsp extends EspBase {
    /** Subclasses may combine directly adjacent accepted block entities into one ESP box. */
    protected boolean mergeAdjacent() { return false; }
 
+   /** Draw every member of a merged group separately while retaining its shared info panel. */
+   protected boolean renderEachMember() { return false; }
+
    /** Scale factor for this module's labels. */
    protected float labelScale() { return 1.0F; }
 
@@ -209,9 +212,17 @@ public abstract class BlockEntityEsp extends EspBase {
    public void renderHud(class_332 ctx) {
       if (mc.field_1687 == null || mc.field_1724 == null || !Projection.valid()) return;
 
-      // ESP boxes stay visible at all times; only the detailed info panel is target-gated.
+      // Keep every accepted storage block visible. Group membership and the
+      // combined inventory panel remain intact, but large connected groups no
+      // longer collapse into one oversized outline.
       for (int i = 0; i < this.boxes.size(); i++) {
-         this.drawTarget(ctx, this.boxes.get(i), null, this.color.rgb());
+         if (this.renderEachMember() && i < this.groupMembers.size()) {
+            for (class_2338 member : this.groupMembers.get(i)) {
+               this.drawTarget(ctx, new class_238(member), null, this.color.rgb());
+            }
+         } else {
+            this.drawTarget(ctx, this.boxes.get(i), null, this.color.rgb());
+         }
       }
 
       if (!(mc.field_1765 instanceof class_3965 hit)) return;
