@@ -46,6 +46,12 @@ public abstract class BlockEntityEsp extends EspBase {
    /** Scale factor for this module's labels. */
    protected float labelScale() { return 1.0F; }
 
+   /** Maximum ESP objects submitted per frame. */
+   protected int renderObjectLimit() { return this.maxObjects.getInt(); }
+
+   /** Whether the shared ESP draw cap applies to this module. */
+   protected boolean enforceGlobalRenderCap() { return true; }
+
    protected boolean acceptChunk(class_2818 chunk) {
       return true;
    }
@@ -218,15 +224,16 @@ public abstract class BlockEntityEsp extends EspBase {
    public void renderHud(class_332 ctx) {
       if (mc.field_1687 == null || mc.field_1724 == null || !Projection.valid()) return;
 
-      // Keep the full detected group and its info data, but bound per-frame
-      // rendering work. The inherited Max Objekte setting controls how many
-      // individual outlines are submitted in one frame.
+      // Keep the detected groups and their info data. Modules can choose
+      // whether to apply the per-module and shared per-frame render caps.
       int renderedObjects = 0;
-      int renderLimit = this.maxObjects.getInt();
-      for (int i = 0; i < this.boxes.size() && renderedObjects < renderLimit && !this.capReached(); i++) {
+      int renderLimit = this.renderObjectLimit();
+      for (int i = 0; i < this.boxes.size() && renderedObjects < renderLimit
+            && (!this.enforceGlobalRenderCap() || !this.capReached()); i++) {
          if (this.renderEachMember() && i < this.groupMembers.size()) {
             for (class_2338 member : this.groupMembers.get(i)) {
-               if (renderedObjects >= renderLimit || this.capReached()) break;
+               if (renderedObjects >= renderLimit
+                     || (this.enforceGlobalRenderCap() && this.capReached())) break;
                this.drawTarget(ctx, this.memberBoxCache.computeIfAbsent(member, pos -> new class_238(pos)), null, this.color.rgb());
                renderedObjects++;
             }
