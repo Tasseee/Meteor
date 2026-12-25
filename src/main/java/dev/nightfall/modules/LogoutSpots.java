@@ -172,7 +172,8 @@ public final class LogoutSpots extends Module {
          if (distance > this.range.get()) continue;
 
          int argb = Theme.withAlpha(this.color.rgb(), 230);
-         if (Projection.project(marker.x, marker.y + 0.5, marker.z, this.point)) {
+         boolean onScreen = Projection.project(marker.x, marker.y + 0.5, marker.z, this.point);
+         if (onScreen) {
             int px = (int) this.point[0];
             int py = (int) this.point[1];
             ctx.method_25294(px - 3, py - 3, px + 4, py + 4, argb);
@@ -181,14 +182,10 @@ public final class LogoutSpots extends Module {
                label += " [" + (int)Math.floor(marker.x) + " " + (int)Math.floor(marker.y) + " " + (int)Math.floor(marker.z) + "]";
             }
             Draw.centeredText(ctx, mc.field_1772, label, (float) px, py - 12.0F, -1);
-            if (this.tracers.get()) {
-               Draw.line(ctx, Projection.width() / 2.0F, Projection.height() / 2.0F, px, py, argb, 1);
-            }
             EspBase.drawn++;
-         } else if (Projection.projectToEdge(marker.x, marker.y + 0.5, marker.z, this.point)) {
-            if (this.tracers.get()) {
-               Draw.line(ctx, Projection.width() / 2.0F, Projection.height() / 2.0F, (float) this.point[0], (float) this.point[1], argb, 1);
-            }
+         }
+         if (this.tracers.get()) {
+            EspBase.drawHeightAwareTracer(ctx, marker.x, marker.y + 0.5, marker.z, argb, 1, false, Projection.height() / 2.0F);
          }
       }
    }
