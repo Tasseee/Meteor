@@ -347,7 +347,7 @@ public class BaseFinder extends Module {
       int cx = (int)k;
       int cz = (int)(k >> 32);
       class_2818 ch = w.method_2935().method_21730(cx, cz);
-      if (this.isFakeChunk(cx, cz)) {
+      if (this.isSuppressedChunk(cx, cz)) {
          ChunkResult ignored = this.results.get(k);
          if (ignored != null) {
             ignored.status = ChunkResult.Status.CLEAN;
@@ -1480,7 +1480,7 @@ public class BaseFinder extends Module {
 
       for (ChunkResult r : this.results.values()) {
          // Fake bases stay detected internally, but never enter the visible lists.
-         if (this.isFakeChunk(r.cx, r.cz)) continue;
+         if (this.isSuppressedChunk(r.cx, r.cz)) continue;
          if (r.status == ChunkResult.Status.SUS) {
             this.top.add(r);
             this.marks.add(r);
@@ -1503,7 +1503,7 @@ public class BaseFinder extends Module {
             List<BaseFinder.Mark> out = new ArrayList<>();
 
             for (ChunkResult r : this.results.values()) {
-               if (!this.isFakeChunk(r.cx, r.cz) && r.status != ChunkResult.Status.CLEAN) {
+               if (!this.isSuppressedChunk(r.cx, r.cz) && r.status != ChunkResult.Status.CLEAN) {
                   BaseFinder.Mark m = new BaseFinder.Mark();
                   m.cx = r.cx;
                   m.cz = r.cz;
