@@ -166,6 +166,7 @@ public final class ModuleManager {
       MODULES.add(new SpawnerEsp());
       MODULES.add(new ChunkEsp());
       MODULES.add(new BlockESP());
+      // Custom light-source ESP, adapted to the Nightfall module lifecycle.
       MODULES.add(new LightEsp());
       MODULES.add(new AncientDepri());
       MODULES.add(new OreESP());
