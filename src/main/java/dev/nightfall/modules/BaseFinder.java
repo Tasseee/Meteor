@@ -140,8 +140,7 @@ public class BaseFinder extends Module {
       // O(1) lookup: do not walk every waypoint for every ESP target.
       if (WaypointManager.isFakeBaseChunk(Storage.dim(), cx, cz)) return true;
 
-      String currentContext = Storage.server() + "_" + Storage.dim();
-      if (!currentContext.equals(this.ctxKey)) return false;
+      if (this.ctxKey == null) return false;
 
       String location = cx + "," + cz;
       return requireConfirmedPattern
