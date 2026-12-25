@@ -11,15 +11,17 @@ import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public final class WaypointManager {
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
    private static final Type LIST = (new TypeToken<List<Waypoint>>() {}).getType();
    private static final List<Waypoint> LIST_ = new ArrayList<>();
-   private static final Set<FakeBaseChunk> FAKE_BASE_CHUNKS = new HashSet<>();
+   private static final Map<String, Set<Long>> FAKE_BASE_CHUNKS = new HashMap<>();
    private static String loadedFor;
 
    private WaypointManager() {
@@ -80,19 +82,21 @@ public final class WaypointManager {
       for (Waypoint waypoint : LIST_) {
          if (waypoint != null && "FakeBase".equalsIgnoreCase(waypoint.category)
             && waypoint.dim != null) {
-            FAKE_BASE_CHUNKS.add(new FakeBaseChunk(
-               waypoint.dim, Math.floorDiv(waypoint.x, 16), Math.floorDiv(waypoint.z, 16)
-            ));
+            FAKE_BASE_CHUNKS.computeIfAbsent(waypoint.dim, ignored -> new HashSet<>())
+               .add(chunkKey(Math.floorDiv(waypoint.x, 16), Math.floorDiv(waypoint.z, 16)));
          }
       }
    }
 
    public static boolean isFakeBaseChunk(String dimension, int chunkX, int chunkZ) {
       all();
-      return FAKE_BASE_CHUNKS.contains(new FakeBaseChunk(dimension, chunkX, chunkZ));
+      Set<Long> chunks = FAKE_BASE_CHUNKS.get(dimension);
+      return chunks != null && chunks.contains(chunkKey(chunkX, chunkZ));
    }
 
-   private record FakeBaseChunk(String dimension, int x, int z) { }
+   private static long chunkKey(int x, int z) {
+      return ((long)x << 32) ^ (z & 0xFFFFFFFFL);
+   }
 
    public static void save() {
       all();
