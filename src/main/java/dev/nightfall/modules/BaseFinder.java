@@ -65,6 +65,8 @@ public class BaseFinder extends Module {
    private final NumberSetting wSpawner = this.add(new NumberSetting("Gewicht Spawner", 2.0, 0.1, 10.0, 0.1));
    private final BoolSetting detectSpawners = this.add(new BoolSetting("Mob-Spawner erkennen", true));
    private final BoolSetting detectMobClusters = this.add(new BoolSetting("Mob-Cluster erkennen", true));
+   private final BoolSetting detectBuildBlockPatterns = this.add(new BoolSetting("Gebautes Blockmuster als FakeBase erkennen", true));
+   private final NumberSetting minBuildPatternBlocks = this.add(new NumberSetting("Min. Baubloecke fuer Muster", 24.0, 8.0, 256.0, 1.0));
    private final NumberSetting wRotatedDeepslate = this.add(new NumberSetting("Gewicht Rotated Deepslate", 1.0, 0.0, 6.0, 0.1));
    private final NumberSetting wLightSources = this.add(new NumberSetting("Gewicht Lichtquellen", 0.8, 0.0, 6.0, 0.1));
    private final NumberSetting wRedstonePattern = this.add(new NumberSetting("Gewicht Redstone-Muster", 1.0, 0.0, 6.0, 0.1));
@@ -90,6 +92,7 @@ public class BaseFinder extends Module {
    private final Set<String> suppressedFakeLocations = new HashSet<>();
    private final Set<String> confirmedFakeLocations = new HashSet<>();
    private final Map<ScorePatternKey, FakePattern> scorePatternIndex = new HashMap<>();
+   private final Map<String, FakePattern> buildPatternIndex = new HashMap<>();
    private boolean fakePatternsDirty;
    private boolean dirty = true;
    private boolean marksDirty;
@@ -368,6 +371,7 @@ public class BaseFinder extends Module {
          int farmBlocks = 0;
          int craftedBuildBlocks = 0;
          Map<Integer, Integer> buildCells = new HashMap<>();
+         Map<String, Integer> buildBlockTypes = new HashMap<>();
          int buddingAmethyst = 0;
          int amethystClusters = 0;
          int geodeShell = 0;
@@ -487,6 +491,7 @@ public class BaseFinder extends Module {
                      // Natural logs, stone and terrain blocks are deliberately excluded.
                      if (isCraftedBuildingBlock(blockName)) {
                         craftedBuildBlocks++;
+                        buildBlockTypes.merge(blockName, 1, Integer::sum);
                         int bx = x >> 2;
                         int bz = z >> 2;
                         int by = y >> 2;
@@ -538,6 +543,32 @@ public class BaseFinder extends Module {
          }
          for (int v : buildCells.values()) {
             maxBuildCell = Math.max(maxBuildCell, v);
+         }
+
+         // Repeated crafted-block signatures can identify decoy builds even
+         // when they contain no chests, barrels, or other storage block entities.
+         if (this.detectBuildBlockPatterns.get()
+            && this.isRepeatedBuildBlockPattern(buildBlockTypes, craftedBuildBlocks, maxBuildCell, cx, cz)) {
+            ChunkResult fake = this.results.get(k);
+            if (fake == null) {
+               fake = new ChunkResult(cx, cz);
+               this.results.put(k, fake);
+            }
+            if (fake.status == ChunkResult.Status.SUS) {
+               this.recordFalsePositive(
+                  fake,
+                  "Wiederholtes gebautes Blockmuster als FakeBase erkannt",
+                  fake.score,
+                  fake.reasons,
+                  "Wiederkehrende Signatur aus Baublock-IDs und Mengen wurde bestaetigt."
+               );
+            }
+            fake.status = ChunkResult.Status.CLEAN;
+            fake.lastScanTick = this.tick;
+            fake.reasons.clear();
+            this.dirty = true;
+            this.marksDirty = true;
+            return;
          }
 
          double cluster = maxCell >= 8 ? (maxCell - 7) * this.wCluster.get() : 0.0;
@@ -1083,8 +1114,82 @@ public class BaseFinder extends Module {
       return true;
    }
 
+   private boolean isRepeatedBuildBlockPattern(Map<String, Integer> blockTypes, int totalBlocks, int maxBuildCell, int cx, int cz) {
+      if (totalBlocks < this.minBuildPatternBlocks.getInt() || blockTypes.size() < 2) return false;
+
+      List<String> entries = new ArrayList<>();
+      blockTypes.entrySet().stream()
+         .sorted(Map.Entry.comparingByKey())
+         .forEach(entry -> entries.add(entry.getKey() + "=" + entry.getValue()));
+      String signature = String.join("|", entries);
+      String location = cx + "," + cz;
+      FakePattern pattern = this.buildPatternIndex.get(signature);
+
+      if (pattern == null) {
+         FakePattern learned = new FakePattern();
+         learned.version = 6;
+         learned.buildFingerprint = true;
+         learned.buildSignature = signature;
+         learned.buildBlocks = totalBlocks;
+         learned.seenChunks.add(location);
+         this.fakePatterns.add(learned);
+         this.buildPatternIndex.put(signature, learned);
+         if (this.fakePatterns.size() > 256) {
+            this.fakePatterns.remove(0);
+            this.rebuildFakePatternIndexes();
+         }
+         this.fakePatternsDirty = true;
+         return false;
+      }
+
+      if (pattern.seenChunks == null) pattern.seenChunks = new ArrayList<>();
+      if (!pattern.seenChunks.contains(location)) {
+         pattern.seenChunks.add(location);
+         this.fakePatternsDirty = true;
+      }
+      if (!pattern.confirmed && pattern.seenChunks.size() >= this.minRepeatedSusScores.getInt()) {
+         pattern.confirmed = true;
+         this.fakePatternsDirty = true;
+         this.indexFakePatternLocations(pattern);
+         if (this.chat.get() && mc.field_1724 != null) {
+            mc.field_1724.method_7353(
+               class_2561.method_43470("[Nightfall] Wiederholtes Baublock-Fake-Muster bestaetigt: "
+                  + pattern.seenChunks.size() + " Chunks, " + totalBlocks + " Baubloecke."),
+               false
+            );
+         }
+      }
+
+      if (pattern.confirmed) {
+         this.indexFakePatternLocations(pattern);
+         for (String seen : pattern.seenChunks) {
+            String[] parts = seen.split(",");
+            if (parts.length != 2) continue;
+            try {
+               ChunkResult previous = this.results.get(key(Integer.parseInt(parts[0]), Integer.parseInt(parts[1])));
+               if (previous != null) {
+                  previous.status = ChunkResult.Status.CLEAN;
+                  previous.reasons.clear();
+               }
+            } catch (NumberFormatException ignored) {
+            }
+         }
+         this.dirty = true;
+         this.marksDirty = true;
+         return true;
+      }
+      return false;
+   }
+
    private void indexFakePatternLocations(FakePattern pattern) {
       if (pattern == null || pattern.seenChunks == null) return;
+      if (pattern.buildFingerprint) {
+         if (pattern.confirmed) {
+            this.suppressedFakeLocations.addAll(pattern.seenChunks);
+            this.confirmedFakeLocations.addAll(pattern.seenChunks);
+         }
+         return;
+      }
       if (pattern.scoreFingerprint) {
          if (!pattern.confirmed) return;
          this.suppressedFakeLocations.addAll(pattern.seenChunks);
@@ -1101,12 +1206,16 @@ public class BaseFinder extends Module {
       this.suppressedFakeLocations.clear();
       this.confirmedFakeLocations.clear();
       this.scorePatternIndex.clear();
+      this.buildPatternIndex.clear();
    }
 
    private void rebuildFakePatternIndexes() {
       this.clearFakePatternIndexes();
       for (FakePattern pattern : this.fakePatterns) {
          if (pattern == null) continue;
+         if (pattern.buildFingerprint && pattern.buildSignature != null) {
+            this.buildPatternIndex.putIfAbsent(pattern.buildSignature, pattern);
+         }
          if (pattern.scoreFingerprint) {
             ScorePatternKey signature = new ScorePatternKey(
                pattern.scoreTenths, pattern.storage, pattern.chest, pattern.shulker,
@@ -1467,6 +1576,9 @@ public class BaseFinder extends Module {
       boolean confirmed;
       boolean scoreFingerprint;
       int scoreTenths;
+      boolean buildFingerprint;
+      String buildSignature;
+      int buildBlocks;
       transient Set<ChestPoint> parsedChestPoints;
       List<String> chestPositions = new ArrayList<>();
       List<String> seenChunks = new ArrayList<>();
