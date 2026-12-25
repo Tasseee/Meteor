@@ -1115,7 +1115,7 @@ public class BaseFinder extends Module {
    }
 
    private boolean isRepeatedBuildBlockPattern(Map<String, Integer> blockTypes, int totalBlocks, int maxBuildCell, int cx, int cz) {
-      if (totalBlocks < this.minBuildPatternBlocks.getInt() || blockTypes.size() < 2) return false;
+      if (totalBlocks < this.minBuildPatternBlocks.getInt() || blockTypes.size() < 2 || maxBuildCell < 4) return false;
 
       List<String> entries = new ArrayList<>();
       blockTypes.entrySet().stream()
@@ -1438,7 +1438,21 @@ public class BaseFinder extends Module {
          || name.contains("_chiseled_")
          || name.contains("_quartz_")
          || name.contains("_copper_grate")
-         || name.contains("_copper_bulb");
+         || name.contains("_copper_bulb")
+         || name.contains("quartz_block")
+         || name.contains("smooth_")
+         || name.contains("purpur")
+         || name.contains("prismarine_bricks")
+         || name.contains("end_stone_bricks")
+         || name.contains("mossy_cobblestone")
+         || name.contains("stone_bricks")
+         || name.contains("cobblestone")
+         || name.contains("obsidian")
+         || name.contains("iron_block")
+         || name.contains("gold_block")
+         || name.contains("diamond_block")
+         || name.contains("emerald_block")
+         || name.contains("netherite_block");
    }
 
    private static String fmt(double value) {
