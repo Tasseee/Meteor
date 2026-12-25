@@ -11,12 +11,15 @@ import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public final class WaypointManager {
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
    private static final Type LIST = (new TypeToken<List<Waypoint>>() {}).getType();
    private static final List<Waypoint> LIST_ = new ArrayList<>();
+   private static final Set<FakeBaseChunk> FAKE_BASE_CHUNKS = new HashSet<>();
    private static String loadedFor;
 
    private WaypointManager() {
@@ -38,6 +41,7 @@ public final class WaypointManager {
 
    private static void load() {
       LIST_.clear();
+      FAKE_BASE_CHUNKS.clear();
       Path f = file();
       if (Files.exists(f)) {
          try {
@@ -68,10 +72,31 @@ public final class WaypointManager {
             Nightfall.LOGGER.error("Waypoints defekt: {}", f, var2);
          }
       }
+      rebuildFakeBaseIndex();
    }
+
+   private static void rebuildFakeBaseIndex() {
+      FAKE_BASE_CHUNKS.clear();
+      for (Waypoint waypoint : LIST_) {
+         if (waypoint != null && "FakeBase".equalsIgnoreCase(waypoint.category)
+            && waypoint.dim != null) {
+            FAKE_BASE_CHUNKS.add(new FakeBaseChunk(
+               waypoint.dim, Math.floorDiv(waypoint.x, 16), Math.floorDiv(waypoint.z, 16)
+            ));
+         }
+      }
+   }
+
+   public static boolean isFakeBaseChunk(String dimension, int chunkX, int chunkZ) {
+      all();
+      return FAKE_BASE_CHUNKS.contains(new FakeBaseChunk(dimension, chunkX, chunkZ));
+   }
+
+   private record FakeBaseChunk(String dimension, int x, int z) { }
 
    public static void save() {
       all();
+      rebuildFakeBaseIndex();
 
       try {
          Files.writeString(file(), GSON.toJson(LIST_));
