@@ -218,16 +218,21 @@ public abstract class BlockEntityEsp extends EspBase {
    public void renderHud(class_332 ctx) {
       if (mc.field_1687 == null || mc.field_1724 == null || !Projection.valid()) return;
 
-      // Keep every accepted storage block visible. Group membership and the
-      // combined inventory panel remain intact, but large connected groups no
-      // longer collapse into one oversized outline.
-      for (int i = 0; i < this.boxes.size(); i++) {
+      // Keep the full detected group and its info data, but bound per-frame
+      // rendering work. The inherited Max Objekte setting controls how many
+      // individual outlines are submitted in one frame.
+      int renderedObjects = 0;
+      int renderLimit = this.maxObjects.getInt();
+      for (int i = 0; i < this.boxes.size() && renderedObjects < renderLimit && !this.capReached(); i++) {
          if (this.renderEachMember() && i < this.groupMembers.size()) {
             for (class_2338 member : this.groupMembers.get(i)) {
+               if (renderedObjects >= renderLimit || this.capReached()) break;
                this.drawTarget(ctx, this.memberBoxCache.computeIfAbsent(member, pos -> new class_238(pos)), null, this.color.rgb());
+               renderedObjects++;
             }
          } else {
             this.drawTarget(ctx, this.boxes.get(i), null, this.color.rgb());
+            renderedObjects++;
          }
       }
 
