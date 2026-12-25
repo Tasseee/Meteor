@@ -1,6 +1,6 @@
 # BaseFinder
 
-- **Status:** FakeBase-Frühprüfung, Musterindizes und gebündelte Persistenz ergänzt; Build erfolgreich, In-Game-Test offen
+- **Status:** FakeBase-Erkennung über Storage- und wiederholte Baublock-Signaturen erweitert; Build-/In-Game-Test offen
 - **Java-Klasse / Anzeigename:** `BaseFinder`
 - **Kategorie:** `BASEFINDER`
 - **Aktueller Quellcode-SHA:** `4e61aea6f7f878edfcd7fbfab68027d46b06b405`
@@ -133,3 +133,14 @@ Null-Einträge, fehlende/ungültige Statuswerte, CLEAN-Einträge und nicht endli
 | 2026-11-16 | Vollständige statische Prüfung der Einstellungen, Queue, Status, Persistenz und Lifecycle; atomare Dateiersetzung und robuste Markierungsvalidierung ergänzt. |
 | 2026-11-20 | Kisten separat gezählt und negativ gewichtet; Kisten-Fingerprint-Erkennung für passende Kisten-Chunks unterhalb des Score-Schwellwerts ermöglicht. |
 | 2026-11-22 | Wiederholte SUS-Score-Signaturen ergänzt; bekannte Kisten-Fingerprints vor dem vollständigen Blockscan geprüft; Lookups indiziert, Template-Parsing gecacht und JSON-Schreibvorgänge gebündelt. |
+
+## Erweiterte FakeBase-Erkennung über Baublöcke
+
+- BaseFinder sammelt beim vorhandenen Chunk-Scan jetzt zusätzlich die Häufigkeit jeder erkannten Baublock-ID, nicht nur die Gesamtzahl.
+- Erfasst werden u. a. Planken, Treppen, Slabs, Zäune, Türen, Glas, Beton, Terrakotta, Wolle, Ziegel, polierte/geschnittene/chiselierte Varianten, Quarz, Purpur, Prismarin-Ziegel, Endsteinziegel, Bruchstein, Obsidian und Erzblock-Dekorationen.
+- Ein Muster benötigt standardmäßig mindestens 24 erkannte Baublöcke, mindestens zwei unterschiedliche Baublock-IDs und eine räumliche Mindestdichte.
+- Der Fingerprint besteht aus den sortierten Block-IDs samt exakten Mengen. Bei standardmäßig vier unterschiedlichen Chunks mit identischer Signatur wird das Muster bestätigt.
+- Bestätigte Baublock-Fake-Muster werden in derselben server-/dimensionsbezogenen Fake-Pattern-Datei gespeichert und in `suppressedFakeLocations` sowie `confirmedFakeLocations` indiziert.
+- StorageESP verwendet bereits `BaseFinder.isSuppressedChunk()`; dadurch verschwinden auch Kisten, Fässer, Shulker und Hopper in bestätigten Baublock-Fake-Chunks, ohne StorageESP selbst mit einer zweiten Erkennungslogik auszustatten.
+- Neue Einstellungen: `Gebautes Blockmuster als FakeBase erkennen` (an) und `Min. Baubloecke fuer Muster` (24; 8–256).
+- **Wichtige technische Grenze:** Minecraft stellt dem normalen Client keine verlässliche Information bereit, ob ein einzelner Block von der Weltgenerierung oder von einem Spieler platziert wurde. Die Klassifizierung nutzt deshalb Material-IDs, Mengen und räumliche Dichte als Heuristik. Natürliche Blöcke wie gewöhnlicher Stein, Erde oder Holz werden nicht pauschal als Spielerplatzierung behauptet. Identische echte Bauwerke können als Fake-Muster fehlklassifiziert werden; deshalb ist die Mehrfachbestätigung erforderlich.
