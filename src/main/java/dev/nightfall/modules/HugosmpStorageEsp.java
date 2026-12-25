@@ -10,6 +10,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,7 +36,12 @@ public final class HugosmpStorageEsp extends Module {
    private final ColorSetting deepslateColor = this.add(new ColorSetting("Deepslate-Muster", 0xA78BFA));
    private final ColorSetting stoneColor = this.add(new ColorSetting("Stein-Muster", 0x62D8FF));
    // A detected pattern stays marked even if its blocks are later replaced.
+   private static final Map<class_2248, String> BLOCK_KIND_CACHE = new IdentityHashMap<>();
    private final Map<PatternKey, PatternMark> rememberedPatterns = new HashMap<>();
+   private final Map<class_2338, String> candidates = new HashMap<>();
+   private final Set<class_2338> remaining = new HashSet<>();
+   private final ArrayDeque<class_2338> queue = new ArrayDeque<>();
+   private final List<class_2338> component = new ArrayList<>();
    private final List<PatternMark> visible = new ArrayList<>();
    private int timer;
 
@@ -45,18 +51,21 @@ public final class HugosmpStorageEsp extends Module {
          Category.VISUALS);
    }
 
-   private String blockId(class_2338 pos) {
-      class_2248 block = mc.field_1687.method_8320(pos).method_26204();
-      return class_7923.field_41175.method_10221(block).toString();
-   }
-
-   private String kindForId(String id) {
-      if (STONE_ID.equals(id)) return "Stein";
-      if (id.startsWith("minecraft:") && id.contains("deepslate")
+   private String kindForBlock(class_2248 block) {
+      String cached = BLOCK_KIND_CACHE.get(block);
+      if (cached != null) return cached.isEmpty() ? null : cached;
+      String id = class_7923.field_41175.method_10221(block).toString();
+      String kind;
+      if (STONE_ID.equals(id)) {
+         kind = "Stein";
+      } else if (id.startsWith("minecraft:") && id.contains("deepslate")
          && !id.endsWith("_ore") && !id.endsWith("_deepslate_ore")) {
-         return "Deepslate";
+         kind = "Deepslate";
+      } else {
+         kind = "";
       }
-      return null;
+      BLOCK_KIND_CACHE.put(block, kind);
+      return kind.isEmpty() ? null : kind;
    }
 
    private boolean excludedY(int y) {
@@ -84,7 +93,7 @@ public final class HugosmpStorageEsp extends Module {
       int r2 = r * r;
       int minY = Math.max(mc.field_1687.method_31607(), player.method_10264() - r);
       int maxY = Math.min(mc.field_1687.method_31600() - 1, player.method_10264() + r);
-      Map<class_2338, String> candidates = new HashMap<>();
+      this.candidates.clear();
 
       // Collect all eligible blocks first. Isolated blocks are no longer marked;
       // only complete, regular formations are accepted below.
@@ -99,28 +108,29 @@ public final class HugosmpStorageEsp extends Module {
                int dy = y - player.method_10264();
                if (dx * dx + dy * dy + dz * dz > r2) continue;
                class_2338 pos = new class_2338(x, y, z);
-               String kind = this.kindForId(this.blockId(pos));
-               if (kind != null) candidates.put(pos.method_10062(), kind);
+               String kind = this.kindForBlock(mc.field_1687.method_8320(pos).method_26204());
+               if (kind != null) this.candidates.put(pos.method_10062(), kind);
             }
          }
       }
 
-      Set<class_2338> remaining = new HashSet<>(candidates.keySet());
-      ArrayDeque<class_2338> queue = new ArrayDeque<>();
-      while (!remaining.isEmpty()) {
-         class_2338 seed = remaining.iterator().next();
-         remaining.remove(seed);
-         queue.clear();
-         queue.add(seed);
-         String kind = candidates.get(seed);
-         List<class_2338> component = new ArrayList<>();
+      this.remaining.clear();
+      this.remaining.addAll(this.candidates.keySet());
+      this.queue.clear();
+      while (!this.remaining.isEmpty()) {
+         class_2338 seed = this.remaining.iterator().next();
+         this.remaining.remove(seed);
+         this.queue.clear();
+         this.queue.add(seed);
+         String kind = this.candidates.get(seed);
+         this.component.clear();
          int minX = seed.method_10263(), maxX = minX;
          int minBlockY = seed.method_10264(), maxBlockY = minBlockY;
          int minZ = seed.method_10260(), maxZ = minZ;
 
-         while (!queue.isEmpty()) {
-            class_2338 current = queue.removeFirst();
-            component.add(current);
+         while (!this.queue.isEmpty()) {
+            class_2338 current = this.queue.removeFirst();
+            this.component.add(current);
             minX = Math.min(minX, current.method_10263());
             maxX = Math.max(maxX, current.method_10263());
             minBlockY = Math.min(minBlockY, current.method_10264());
@@ -130,13 +140,13 @@ public final class HugosmpStorageEsp extends Module {
 
             for (int[] direction : NEIGHBORS) {
                class_2338 neighbor = current.method_10069(direction[0], direction[1], direction[2]);
-               if (kind.equals(candidates.get(neighbor)) && remaining.remove(neighbor)) {
-                  queue.addLast(neighbor);
+               if (kind.equals(this.candidates.get(neighbor)) && this.remaining.remove(neighbor)) {
+                  this.queue.addLast(neighbor);
                }
             }
          }
 
-         int count = component.size();
+         int count = this.component.size();
          int sizeX = maxX - minX + 1;
          int sizeY = maxBlockY - minBlockY + 1;
          int sizeZ = maxZ - minZ + 1;
