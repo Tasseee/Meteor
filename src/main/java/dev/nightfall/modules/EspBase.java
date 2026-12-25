@@ -65,6 +65,34 @@ public abstract class EspBase extends Module {
       return drawn >= 2048;
    }
 
+
+   /**
+    * Draws a tracer that follows world height: targets above the camera always
+    * point to the top edge, targets below it to the bottom edge.
+    */
+   public static void drawHeightAwareTracer(class_332 ctx, double x, double y, double z,
+         int color, int lineWidth, boolean antialias, float startY) {
+      if (!Projection.valid()) return;
+      double heightDelta = y - Projection.eyeY();
+      double[] screen = new double[2];
+      boolean projected = Projection.project(x, y, z, screen);
+      if (!projected) projected = Projection.projectToEdge(x, y, z, screen);
+
+      float endX = projected ? (float)screen[0] : Projection.width() / 2.0F;
+      float endY;
+      if (heightDelta > 0.25) {
+         endY = 6.0F;
+      } else if (heightDelta < -0.25) {
+         endY = Projection.height() - 6.0F;
+      } else if (projected) {
+         endY = (float)screen[1];
+      } else {
+         return;
+      }
+      endX = Math.max(6.0F, Math.min(Projection.width() - 6.0F, endX));
+      Draw.line(ctx, Projection.width() / 2.0F, startY, endX, endY, color, lineWidth, antialias);
+   }
+
    protected void drawTarget(class_332 ctx, class_238 box, String label, int rgb) {
       this.drawTarget(ctx, box, label, rgb, 0.0, 0.0, 0.0);
    }
@@ -116,15 +144,9 @@ public abstract class EspBase extends Module {
             }
 
             if (this.tracers.get()) {
-               float sx = Projection.width() / 2.0F;
                float sy = this.origin.is("Mitte") ? Projection.height() / 2.0F : Projection.height();
-               if (centerOk) {
-                  Draw.line(ctx, sx, sy, (float)this.pt[0], (float)this.pt[1], col, this.effectiveThickness(), this.smoothing.get());
-                  shown = true;
-               } else if (Projection.projectToEdge(cx, cy, cz, this.pt)) {
-                  Draw.line(ctx, sx, sy, (float)this.pt[0], (float)this.pt[1], col, this.effectiveThickness());
-                  shown = true;
-               }
+               drawHeightAwareTracer(ctx, cx, cy, cz, col, this.effectiveThickness(), this.smoothing.get(), sy);
+               shown = true;
             }
 
             if (shown) {
