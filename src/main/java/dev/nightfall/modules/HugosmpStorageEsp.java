@@ -18,6 +18,8 @@ import net.minecraft.class_7923;
 
 public final class HugosmpStorageEsp extends Module {
    private static final String STONE_ID = "minecraft:stone";
+   private static final int EXCLUDED_MIN_Y = -5;
+   private static final int EXCLUDED_MAX_Y = 5;
    private static final int[][] NEIGHBORS = {
       {1, 0, 0}, {-1, 0, 0},
       {0, 1, 0}, {0, -1, 0},
@@ -88,6 +90,7 @@ public final class HugosmpStorageEsp extends Module {
                int dz = z - player.method_10260();
                if (dx * dx + dy * dy + dz * dz > r2) continue;
 
+               if (y >= EXCLUDED_MIN_Y && y <= EXCLUDED_MAX_Y) continue;
                class_2338 pos = new class_2338(x, y, z);
                if (this.remembered.containsKey(pos)) continue;
                String kind = this.kindForId(this.blockId(pos));
@@ -106,6 +109,8 @@ public final class HugosmpStorageEsp extends Module {
       double maxDistanceSquared = (double)this.range.getInt() * this.range.getInt();
       for (Map.Entry<class_2338, String> entry : this.remembered.entrySet()) {
          class_2338 pos = entry.getKey();
+         int y = pos.method_10264();
+         if (y >= EXCLUDED_MIN_Y && y <= EXCLUDED_MAX_Y) continue;
          double dx = pos.method_10263() - player.method_10263();
          double dy = pos.method_10264() - player.method_10264();
          double dz = pos.method_10260() - player.method_10260();
