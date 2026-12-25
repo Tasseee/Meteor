@@ -76,15 +76,30 @@ public abstract class EspBase extends Module {
       double heightDelta = y - Projection.eyeY();
       double[] screen = new double[2];
       boolean projected = Projection.project(x, y, z, screen);
-      if (!projected) projected = Projection.projectToEdge(x, y, z, screen);
+      boolean onScreen = projected
+         && screen[0] >= 0.0 && screen[0] <= Projection.width()
+         && screen[1] >= 0.0 && screen[1] <= Projection.height();
 
-      float endX = projected ? (float)screen[0] : Projection.width() / 2.0F;
+      // As soon as the target is inside the visible screen area, connect the
+      // tracer directly to its actual projected position again.
+      if (onScreen) {
+         Draw.line(ctx, Projection.width() / 2.0F, startY, (float)screen[0], (float)screen[1],
+            color, lineWidth, antialias);
+         return;
+      }
+
+      // Outside the screen, keep an edge direction marker. Use the projected
+      // edge X coordinate where possible, while preserving the height-aware
+      // top/bottom behavior for targets above or below the camera.
+      boolean edgeProjected = Projection.projectToEdge(x, y, z, screen);
+      if (!edgeProjected && !projected) return;
+      float endX = edgeProjected ? (float)screen[0] : Projection.width() / 2.0F;
       float endY;
       if (heightDelta > 0.25) {
          endY = 6.0F;
       } else if (heightDelta < -0.25) {
          endY = Projection.height() - 6.0F;
-      } else if (projected) {
+      } else if (edgeProjected) {
          endY = (float)screen[1];
       } else {
          return;
