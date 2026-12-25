@@ -60,6 +60,11 @@ public class EntityEsp extends EntityScanEsp {
       this.entityIds.get().clear();
    }
 
+   /** Returns whether this entity type is selected in EntityESP, independent of ESP activation. */
+   public boolean isSelectedForBaseFinder(class_1297 entity) {
+      return this.accept(entity);
+   }
+
    @Override
    protected boolean accept(class_1297 entity) {
       if (entity == null) return false;
