@@ -4,8 +4,10 @@ import dev.nightfall.util.Projection;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.class_2338;
 import net.minecraft.class_238;
@@ -25,6 +27,7 @@ public abstract class BlockEntityEsp extends EspBase {
    private final List<String> groupDetails = new ArrayList<>();
    private final List<java.util.Map<String, class_1799>> groupBlockIcons = new ArrayList<>();
    private final List<Set<class_2338>> groupMembers = new ArrayList<>();
+   private final Map<class_2338, class_238> memberBoxCache = new HashMap<>();
    private int timer;
 
    protected BlockEntityEsp(String n, String d, int r, int mr, int rgb) {
@@ -55,6 +58,7 @@ public abstract class BlockEntityEsp extends EspBase {
       this.groupDetails.clear();
       this.groupBlockIcons.clear();
       this.groupMembers.clear();
+      this.memberBoxCache.clear();
    }
 
    @Override
@@ -77,6 +81,7 @@ public abstract class BlockEntityEsp extends EspBase {
          this.groupCounts.clear();
          this.groupDetails.clear();
          this.groupMembers.clear();
+         this.memberBoxCache.clear();
          int r = this.range.getInt();
          class_4184 camera = mc.field_1773.method_19418();
          class_243 origin = camera != null && camera.method_19332() ? camera.method_71156() : mc.field_1724.method_33571();
@@ -218,7 +223,7 @@ public abstract class BlockEntityEsp extends EspBase {
       for (int i = 0; i < this.boxes.size(); i++) {
          if (this.renderEachMember() && i < this.groupMembers.size()) {
             for (class_2338 member : this.groupMembers.get(i)) {
-               this.drawTarget(ctx, new class_238(member), null, this.color.rgb());
+               this.drawTarget(ctx, this.memberBoxCache.computeIfAbsent(member, pos -> new class_238(pos)), null, this.color.rgb());
             }
          } else {
             this.drawTarget(ctx, this.boxes.get(i), null, this.color.rgb());
