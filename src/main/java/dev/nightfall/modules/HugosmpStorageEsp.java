@@ -43,6 +43,10 @@ public final class HugosmpStorageEsp extends Module {
    private final ArrayDeque<class_2338> queue = new ArrayDeque<>();
    private final List<class_2338> component = new ArrayList<>();
    private final List<PatternMark> visible = new ArrayList<>();
+   private static final int SCAN_BLOCKS_PER_TICK = 4096;
+   private int scanCenterX, scanCenterY, scanCenterZ, scanRadius, scanRadiusSquared;
+   private int scanMinY, scanMaxY, scanX, scanZ, scanY;
+   private boolean scanInProgress;
    private int timer;
 
    public HugosmpStorageEsp() {
@@ -78,42 +82,72 @@ public final class HugosmpStorageEsp extends Module {
          this.visible.clear();
          return;
       }
-      if (this.timer-- > 0) {
-         this.updateVisible();
-         return;
+      if (!this.scanInProgress && this.timer-- <= 0) {
+         this.beginScan();
+         this.timer = 10;
       }
-      this.timer = 10;
-      this.scanPatterns();
+      if (this.scanInProgress) this.scanStep(SCAN_BLOCKS_PER_TICK);
       this.updateVisible();
    }
 
-   private void scanPatterns() {
+   private void beginScan() {
       class_2338 player = mc.field_1724.method_24515();
-      int r = this.range.getInt();
-      int r2 = r * r;
-      int minY = Math.max(mc.field_1687.method_31607(), player.method_10264() - r);
-      int maxY = Math.min(mc.field_1687.method_31600() - 1, player.method_10264() + r);
+      this.scanCenterX = player.method_10263();
+      this.scanCenterY = player.method_10264();
+      this.scanCenterZ = player.method_10260();
+      this.scanRadius = this.range.getInt();
+      this.scanRadiusSquared = this.scanRadius * this.scanRadius;
+      this.scanMinY = Math.max(mc.field_1687.method_31607(), this.scanCenterY - this.scanRadius);
+      this.scanMaxY = Math.min(mc.field_1687.method_31600() - 1, this.scanCenterY + this.scanRadius);
+      this.scanX = this.scanCenterX - this.scanRadius;
+      this.scanZ = this.scanCenterZ - this.scanRadius;
+      this.scanY = this.scanMinY;
       this.candidates.clear();
+      this.scanInProgress = true;
+   }
 
-      // Collect all eligible blocks first. Isolated blocks are no longer marked;
-      // only complete, regular formations are accepted below.
-      for (int x = player.method_10263() - r; x <= player.method_10263() + r; x++) {
-         for (int z = player.method_10260() - r; z <= player.method_10260() + r; z++) {
-            if (mc.field_1687.method_2935().method_21730(x >> 4, z >> 4) == null) continue;
-            int dx = x - player.method_10263();
-            int dz = z - player.method_10260();
-            if (dx * dx + dz * dz > r2) continue;
-            for (int y = minY; y <= maxY; y++) {
-               if (this.excludedY(y)) continue;
-               int dy = y - player.method_10264();
-               if (dx * dx + dy * dy + dz * dz > r2) continue;
-               class_2338 pos = new class_2338(x, y, z);
-               String kind = this.kindForBlock(mc.field_1687.method_8320(pos).method_26204());
-               if (kind != null) this.candidates.put(pos.method_10062(), kind);
-            }
+   // Spread world reads over multiple ticks so a large configured radius cannot
+   // freeze a single client tick. No scan positions or detection rules are skipped.
+   private void scanStep(int budget) {
+      int processed = 0;
+      int maxX = this.scanCenterX + this.scanRadius;
+      int maxZ = this.scanCenterZ + this.scanRadius;
+      while (this.scanInProgress && processed < budget) {
+         if (this.scanX > maxX) {
+            this.finishScan();
+            return;
          }
+         if (this.scanZ > maxZ) {
+            this.scanZ = this.scanCenterZ - this.scanRadius;
+            this.scanX++;
+            continue;
+         }
+         int dx = this.scanX - this.scanCenterX;
+         int dz = this.scanZ - this.scanCenterZ;
+         if (dx * dx + dz * dz > this.scanRadiusSquared
+            || mc.field_1687.method_2935().method_21730(this.scanX >> 4, this.scanZ >> 4) == null) {
+            this.scanZ++;
+            this.scanY = this.scanMinY;
+            continue;
+         }
+         if (this.scanY > this.scanMaxY) {
+            this.scanZ++;
+            this.scanY = this.scanMinY;
+            continue;
+         }
+         int y = this.scanY++;
+         processed++;
+         if (this.excludedY(y)) continue;
+         int dy = y - this.scanCenterY;
+         if (dx * dx + dy * dy + dz * dz > this.scanRadiusSquared) continue;
+         class_2338 pos = new class_2338(this.scanX, y, this.scanZ);
+         String kind = this.kindForBlock(mc.field_1687.method_8320(pos).method_26204());
+         if (kind != null) this.candidates.put(pos.method_10062(), kind);
       }
+      if (this.scanInProgress && (this.scanX > maxX)) this.finishScan();
+   }
 
+   private void finishScan() {
       this.remaining.clear();
       this.remaining.addAll(this.candidates.keySet());
       this.queue.clear();
@@ -154,9 +188,6 @@ public final class HugosmpStorageEsp extends Module {
          boolean hasArea = (sizeX > 1 && sizeY > 1)
             || (sizeX > 1 && sizeZ > 1)
             || (sizeY > 1 && sizeZ > 1);
-
-         // A valid storage-like formation must be a filled rectangle or cuboid:
-         // at least 9 blocks, at least two dimensions, and no gaps in its bounds.
          if (count < this.minPatternBlocks.getInt() || !hasArea || count != volume) continue;
 
          PatternKey key = new PatternKey(kind, minX, minBlockY, minZ, maxX, maxBlockY, maxZ);
@@ -169,6 +200,7 @@ public final class HugosmpStorageEsp extends Module {
             )
          );
       }
+      this.scanInProgress = false;
    }
 
    private void updateVisible() {
@@ -201,6 +233,11 @@ public final class HugosmpStorageEsp extends Module {
       this.rememberedPatterns.clear();
       this.visible.clear();
       this.timer = 0;
+      this.scanInProgress = false;
+      this.candidates.clear();
+      this.remaining.clear();
+      this.queue.clear();
+      this.component.clear();
    }
 
    private record PatternKey(String kind, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
