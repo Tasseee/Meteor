@@ -19,6 +19,7 @@ import net.minecraft.class_332;
 
 public abstract class EspBase extends Module {
    public static int drawn;
+   private static final double[] TRACER_SCREEN = new double[2];
    protected final NumberSetting range;
    protected final NumberSetting maxObjects = this.add(new NumberSetting("Max Objekte", 512.0, 4.0, 512.0, 4.0));
    protected final NumberSetting thickness = this.add(new NumberSetting("Linienstaerke", 4.0, 1.0, 4.0, 1.0));
@@ -74,7 +75,7 @@ public abstract class EspBase extends Module {
          int color, int lineWidth, boolean antialias, float startY) {
       if (!Projection.valid()) return;
       double heightDelta = y - Projection.eyeY();
-      double[] screen = new double[2];
+      double[] screen = TRACER_SCREEN;
       boolean projected = Projection.project(x, y, z, screen);
       boolean onScreen = projected
          && screen[0] >= 0.0 && screen[0] <= Projection.width()
@@ -137,10 +138,12 @@ public abstract class EspBase extends Module {
             int col = this.argb(rgb, fade);
             boolean shown = false;
             if (!this.style.is("Aus") && fade > 0.005) {
-               class_238 renderBox = new class_238(
-                  box.field_1323 + offsetX, box.field_1322 + offsetY, box.field_1321 + offsetZ,
-                  box.field_1320 + offsetX, box.field_1325 + offsetY, box.field_1324 + offsetZ
-               );
+               class_238 renderBox = offsetX == 0.0 && offsetY == 0.0 && offsetZ == 0.0
+                  ? box
+                  : new class_238(
+                     box.field_1323 + offsetX, box.field_1322 + offsetY, box.field_1321 + offsetZ,
+                     box.field_1320 + offsetX, box.field_1325 + offsetY, box.field_1324 + offsetZ
+                  );
                int inner = this.innerFillColor();
                if (inner != 0) Draw.fillProjectedBounds(ctx, renderBox, inner);
                if (this.style.is("2D")) {
