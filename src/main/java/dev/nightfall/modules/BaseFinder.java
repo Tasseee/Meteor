@@ -5,6 +5,7 @@ import com.google.gson.reflect.TypeToken;
 import dev.nightfall.Nightfall;
 import dev.nightfall.module.Category;
 import dev.nightfall.module.Module;
+import dev.nightfall.module.ModuleManager;
 import dev.nightfall.module.setting.BoolSetting;
 import dev.nightfall.module.setting.NumberSetting;
 import dev.nightfall.scanner.ChunkResult;
@@ -889,8 +890,19 @@ public class BaseFinder extends Module {
 
    private void rebuildMobClusterCounts(class_638 world) {
       Map<Long, Map<Integer, Integer>> cellsByChunk = new HashMap<>();
+      EntityEsp entityEsp = ModuleManager.get(EntityEsp.class);
+      if (entityEsp == null) {
+         this.mobClusterMaxByChunk.clear();
+         return;
+      }
+
+      // EntityESP's selection is the single source of truth. Only count selected
+      // living mobs below Y=0; this also includes invisible entities that are
+      // present in the client's loaded-entity list.
       for (class_1297 entity : world.method_18112()) {
-         if (entity instanceof class_1309 && !(entity instanceof class_1657)) {
+         if (entity instanceof class_1309 && !(entity instanceof class_1657)
+            && entity.method_23318() < 0.0
+            && entityEsp.isSelectedForBaseFinder(entity)) {
             double x = entity.method_23317();
             double y = entity.method_23318();
             double z = entity.method_23321();
