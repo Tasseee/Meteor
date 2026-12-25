@@ -111,7 +111,7 @@ public final class HugosmpStorageEsp extends Module {
       for (Map.Entry<class_2338, String> entry : this.remembered.entrySet()) {
          class_2338 pos = entry.getKey();
          int y = pos.method_10264();
-         if (y >= EXCLUDED_MIN_Y && y <= EXCLUDED_MAX_Y) continue;
+         if ((y >= EXCLUDED_MIN_Y && y <= EXCLUDED_MAX_Y) || y <= EXCLUDED_BELOW_Y) continue;
          double dx = pos.method_10263() - player.method_10263();
          double dy = pos.method_10264() - player.method_10264();
          double dz = pos.method_10260() - player.method_10260();
