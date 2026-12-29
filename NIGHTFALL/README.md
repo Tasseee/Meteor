@@ -12,16 +12,11 @@ Nightfall ist die zentrale, langfristige Wissens-, Fehler- und Verbesserungsdate
 - Screenshots und Logs nur mit bereinigten, nicht vertraulichen Informationen ablegen. Keine Tokens, Passwörter, Sitzungsdaten oder privaten Kontoinformationen speichern.
 - Es gibt keine automatische Telemetrie: Beobachtungen kommen aus Code, Tests und Dateien, die der Nutzer bereitstellt.
 
-## Startstatistik
+## Aktueller Inventur- und Prüfstatus
 
-| Status aus bestehendem Audit | Module | Anteil |
-|---|---:|---:|
-| Vollständig geprüft | 22 | 21.8 % |
-| Teilweise geprüft | 6 | 5.9 % |
-| Noch offen | 73 | 72.3 % |
-| **Gesamt** | **101** | **100 %** |
+Der aktuelle `main`-Stand `2ea57db76db7ee161fe5aefeb22e12cd0241f38a` (2026-12-19) enthält **115 eindeutige Modulregistrierungen** in `ModuleManager.init()`.
 
-**21.8% vollständig geprüft. 27.7 % wurden mindestens teilweise bearbeitet.** Das sind übernommene Prüfstände, keine neuen Tests aus der Einrichtung.
+Die folgenden Detailakten und Prüfstatus stammen jedoch aus älteren Inventuren (101/102 Einträge aus November 2026). Sie wurden noch nicht vollständig mit den 115 aktuellen Registrierungen abgeglichen. Deshalb sind die alten Anzahlen und Prozentwerte **historische Angaben**, keine aktuelle Audit-Abdeckung. Neu hinzugekommene Module gelten nicht automatisch als geprüft.
 
 ## Projektgrenzen
 
@@ -29,8 +24,8 @@ Nightfall dokumentiert und verbessert allgemeine Codequalität, Stabilität, Bed
 
 ## Schnellzugriff
 
-- [Modulindex](MODULE_INDEX.md) – alle 101 registrierten Module und ihr Prüfstatus.
-- [Fortschritt](PROGRESS.md) – Statistik, Ersteinrichtung und nächste Schritte.
+- [Modulindex](MODULE_INDEX.md) – historische Modulliste; Abgleich mit den 115 aktuellen Registrierungen offen.
+- [Fortschritt](PROGRESS.md) – übernommener Prüfstand; Zählung muss mit der aktuellen Inventur abgeglichen werden.
 - [Fehler- und Verbesserungsliste](ISSUES/IMPROVEMENT_BACKLOG.md) – zentrale Sammlung mit IDs, Priorität und Status.
 - [Testbereich](TESTING/README.md) – Ablauf und [Testbericht-Vorlage](TESTING/TEST_REPORT_TEMPLATE.md).
 - [Belegablage](EVIDENCE/README.md) – Screenshots und Logs.
