@@ -12,6 +12,9 @@
 
 ## Historischer Prüfstatus (102-Einträge-Snapshot)
 
+> **Zählabweichung:** Diese Index-Zusammenfassung zählt 27 vollständig / 6 teilweise / 69 offen. Das detaillierte `MODULE_AUDIT_PROGRESS.md` führt 32 vollständig / 6 teilweise / 64 offen auf. Beide summieren sich auf 102; die fünf abweichenden Statusfälle sind noch nicht einzeln abgeglichen. Die aktuellen 120 Registrierungen und die historische Abweichung sind in [Inventur 2026-12-29](INVENTORY/2026-12-29.md) dokumentiert.
+
+
 | Auditstatus | Anzahl | Anteil |
 |---|---:|---:|
 | Vollständig geprüft | 27 | 26,5 % |
