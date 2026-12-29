@@ -22,9 +22,13 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `Favorites.java`.
+- Favoriten werden aus dem zentralen Modulstatus gelesen; die Liste zuletzt aktivierter Module ist auf 1–20 Einträge begrenzt.
+- Getter geben nicht veränderbare Listenansichten zurück; die zuletzt verwendete Liste selbst wird intern geführt und nicht separat gespeichert.
+- **Wartungsbeobachtung:** `onTick()` erstellt pro Tick ein neues temporäres `HashSet` und läuft über alle Module. Bei 120 Modulen ist das voraussichtlich klein, erzeugt aber vermeidbare Allokationen im Tick-Pfad.
+- **Status:** Statische Modulklassen-Prüfung; GUI-Verhalten und Nutzungsdaten über längere Sessions offen.
 
 ## Änderungsprotokoll
 
