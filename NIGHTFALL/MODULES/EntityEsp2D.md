@@ -22,9 +22,14 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `EntityEsp2D.java`.
+- Entitäten werden über eine konfigurierbare Registry-Liste gefiltert; Reichweite ist auf 8–256 Blöcke begrenzt.
+- Die HUD-Projektion prüft die acht AABB-Ecken, verwirft vollständig außerhalb liegende Bounds und begrenzt die resultierende Box auf den Bildschirm.
+- Fehler bei Registry-Lookups führen zu einem sicheren Fallback (kein Match bzw. weiße Standardfarbe).
+- **Risiko / Testbedarf:** Die Bounds werden aus den erfolgreich projizierten Ecken berechnet. Teilweise hinter der Kamera liegende AABBs und sehr große Entity-Mengen benötigen In-Game-/Performance-Tests. Pro Entity entstehen temporäre AABB-Objekte.
+- **Status:** Statische Prüfung der Modulklasse; Projektion und Rendering nicht im Spiel verifiziert.
 
 ## Änderungsprotokoll
 
