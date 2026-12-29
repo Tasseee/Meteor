@@ -22,9 +22,12 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Prüfgrenze (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `WebHit.java`; Kategorie `COMBAT`.
+- Die Registrierung und Kategorie wurden festgestellt.
+- Die Implementierung verändert den Fadenkreuz-Raytrace im Zusammenhang mit Cobwebs. Die combatbezogene Ausführungslogik wird im Rahmen dieses Wartungs-Audits nicht vertieft, optimiert oder verändert.
+- **Status:** Bewusst nicht inhaltlich auditiert; keine Verhaltens- oder Kompatibilitätsaussage.
 
 ## Änderungsprotokoll
 
