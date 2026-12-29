@@ -78,6 +78,13 @@ Nicht bestätigte Beobachtungen dürfen nicht als Bugs oder behobene Probleme au
 - **Befund:** `gradlew`, `gradlew.bat` und `gradle/wrapper/gradle-wrapper.jar` sind nicht vorhanden; Builds hängen von einer separat installierten Gradle-Version ab.
 - **Nächster Schritt:** Den offiziellen Wrapper mit Gradle 9.2.0 erzeugen, die Wrapper-JAR-Prüfsumme prüfen und danach CI auf `./gradlew` umstellen.
 
+### NF-OPS-0007 – Historische Audit-Zählungen widersprechen sich
+
+- **Quelle:** `MODULE_AUDIT_PROGRESS.md` und `NIGHTFALL/MODULE_INDEX.md`.
+- **Status:** Bestätigter Dokumentationswiderspruch.
+- **Befund:** Beide Dokumente behandeln 102 historische Einträge. Das Fortschritts-Ledger zählt 32 vollständig / 6 teilweise / 64 offen; der Modulindex zählt 27 / 6 / 69. Fünf Statuszuordnungen unterscheiden sich.
+- **Nächster Schritt:** Die betroffenen Module anhand der benannten Einzelchecklisten und Modulakten abgleichen. Bis dahin sind beide Zusammenfassungen als historisch und nicht abschließend geklärt zu behandeln.
+
 ## Vorlage für neue Einträge
 
 ID, Modul, Quelle (Nutzerbericht/Code-Fund/Test), Datum, Version/Commit, Beschreibung, Reproduzierbarkeit, Auswirkung, Priorität, Nachweis, nächste Aktion und Abschlussnachweis.
