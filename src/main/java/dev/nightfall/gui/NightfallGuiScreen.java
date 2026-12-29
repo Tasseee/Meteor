@@ -64,6 +64,7 @@ public final class NightfallGuiScreen extends class_437 {
    private boolean searchFocused;
    private boolean favoritesOnly;
    private Module bindingModule;
+   private Module hoveredModule;
    private NumberSetting numberSlider;
    private int numberSliderX;
    private int numberSliderW;
@@ -422,8 +423,10 @@ public final class NightfallGuiScreen extends class_437 {
          } else if (offsetX != 0.0F || offsetY != 0.0F) {
             matrices.translate(offsetX, offsetY);
          }
+         this.hoveredModule = null;
          this.drawPremiumLayout(ctx, mx, my, click && progress >= 1.0F, release, rightClick && progress >= 1.0F, left && progress >= 1.0F, mc);
          matrices.popMatrix();
+         this.drawModuleTooltip(ctx, mx, my, mc);
 
          if (Config.guiAnimations && Config.guiAnimationType.equals("Fade") && progress < 1.0F) {
             int alpha = Math.max(0, Math.min(255, Math.round((1.0F - progress) * 255.0F)));
@@ -1015,6 +1018,9 @@ public final class NightfallGuiScreen extends class_437 {
                   rowY += 22;
                } else {
                   boolean over = inside(mx, my, x + 4, rowY, w - 8, 22);
+                  if (over) {
+                     this.hoveredModule = mod;
+                  }
                   int rowHover = Math.round(75.0F * this.hoverValue("module:" + tab + ":" + mod.getName(), over));
                   if (rowHover > 0) {
                      roundedRect(ctx, x + 4, rowY, w - 8, 21, Math.min(10, Config.cornerRadius), Theme.withAlpha(Theme.ACCENT, rowHover));
@@ -1074,6 +1080,64 @@ public final class NightfallGuiScreen extends class_437 {
 
             ctx.method_44380();
          }
+      }
+   }
+
+   private List<String> wrapTooltipText(String value, int maxWidth, class_310 mc) {
+      List<String> lines = new ArrayList<>();
+      StringBuilder line = new StringBuilder();
+      String safe = value == null || value.isBlank() ? "Keine Beschreibung hinterlegt." : value.trim();
+      for (String word : safe.split("\\s+")) {
+         String candidate = line.length() == 0 ? word : line + " " + word;
+         if (mc.field_1772.method_1727(candidate) > maxWidth && line.length() > 0) {
+            lines.add(line.toString());
+            line.setLength(0);
+            line.append(word);
+         } else {
+            if (line.length() > 0) line.append(' ');
+            line.append(word);
+         }
+      }
+      if (line.length() > 0) lines.add(line.toString());
+      if (lines.size() > 3) {
+         lines = new ArrayList<>(lines.subList(0, 3));
+         String last = lines.get(2);
+         while (!last.isEmpty() && mc.field_1772.method_1727(last + "…") > maxWidth) {
+            last = last.substring(0, last.length() - 1);
+         }
+         lines.set(2, last + "…");
+      }
+      return lines;
+   }
+
+   private void drawModuleTooltip(class_332 ctx, int mx, int my, class_310 mc) {
+      Module module = this.hoveredModule;
+      if (module == null || this.bindingModule != null || this.searchFocused
+         || this.editingColor != null || this.editingString != null || this.editingMessages != null
+         || this.editingList != null || this.editingEntities != null) {
+         return;
+      }
+
+      int tooltipW = Math.max(150, Math.min(270, this.field_22789 - 16));
+      List<String> lines = this.wrapTooltipText(module.getDescription(), tooltipW - 18, mc);
+      int tooltipH = 36 + lines.size() * 10;
+      int x = Math.max(8, Math.min(this.field_22789 - tooltipW - 8, mx + 14));
+      int y = my + 14;
+      if (y + tooltipH > this.field_22790 - 8) {
+         y = Math.max(8, my - tooltipH - 10);
+      }
+
+      ctx.method_25294(x, y, x + tooltipW, y + tooltipH, Theme.withAlpha(Theme.PANEL, 248));
+      ctx.method_25294(x, y, x + 2, y + tooltipH, Theme.ACCENT);
+      String title = module.getName();
+      while (mc.field_1772.method_1727(title) > tooltipW - 18 && title.length() > 5) {
+         title = title.substring(0, title.length() - 2) + "…";
+      }
+      ctx.method_51433(mc.field_1772, title, x + 9, y + 7, Theme.TEXT, true);
+      String status = (module.isEnabled() ? "AKTIV" : "INAKTIV") + "  ·  " + keyLabel(module.getKey());
+      ctx.method_51433(mc.field_1772, status, x + 9, y + 19, Theme.ACCENT, false);
+      for (int i = 0; i < lines.size(); i++) {
+         ctx.method_51433(mc.field_1772, lines.get(i), x + 9, y + 31 + i * 10, Theme.TEXT_DIM, false);
       }
    }
 
