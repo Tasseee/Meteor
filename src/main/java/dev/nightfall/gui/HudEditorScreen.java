@@ -212,12 +212,19 @@ public class HudEditorScreen extends class_437 {
          }
 
          if (keyR) {
-            HudModule target = this.hovered != null ? this.hovered : this.selected;
-            if (target != null) {
-               target.resetState();
-            } else {
+            boolean shift = GLFW.glfwGetKey(h, 340) == 1 || GLFW.glfwGetKey(h, 344) == 1;
+            if (shift) {
                for (HudModule ex : this.elements) {
                   ex.resetState();
+               }
+            } else {
+               HudModule target = this.hovered != null ? this.hovered : this.selected;
+               if (target != null) {
+                  target.resetState();
+               } else {
+                  for (HudModule ex : this.elements) {
+                     ex.resetState();
+                  }
                }
             }
             this.sidebarScroll = 0;
@@ -310,7 +317,7 @@ public class HudEditorScreen extends class_437 {
             ctx.method_51433(mc.field_1772, scaleLabel, sidebarX + 10, detailY + 46, Theme.TEXT_DIM, false);
          }
 
-         String help = "Ziehen: bewegen | Liste: wählen | Rechtsklick: ein/aus | Mausrad: Größe | Mittelklick: sperren | R: reset | G: Raster "
+         String help = "Ziehen: bewegen | Liste: wählen | Rechtsklick: ein/aus | Mittelklick: sperren | R: Auswahl reset | Shift+R: alle | G: Raster "
             + (Config.snapGrid ? "an" : "aus");
          int helpW = Math.min(this.field_22789 - 24, mc.field_1772.method_1727(help) + 22);
          int helpX = (this.field_22789 - helpW) / 2;
