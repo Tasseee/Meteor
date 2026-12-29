@@ -22,9 +22,14 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `FakeName.java`.
+- Das Modul ersetzt lokal den angezeigten eigenen Namen und bietet eine feste Rang-Auswahl; die benutzerdefinierte Zeichenkette ist auf 16 Zeichen begrenzt.
+- Ein leerer Name fällt auf den Profilnamen des lokalen Spielers zurück; bei fehlendem Spieler/Profil wird eine leere Zeichenkette zurückgegeben.
+- Die Klasse selbst enthält keine Netzwerk- oder Persistenzlogik.
+- **Offen:** Mixin-/Nameplate-Verbraucher und Auswirkungen auf Screenshots/Chat müssen separat geprüft werden.
+- **Status:** Modulklasse statisch geprüft; Darstellung in sämtlichen UI-Kontexten nicht verifiziert.
 
 ## Änderungsprotokoll
 
