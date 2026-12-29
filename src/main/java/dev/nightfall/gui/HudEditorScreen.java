@@ -24,6 +24,7 @@ public class HudEditorScreen extends class_437 {
    private int dragDy;
    private HudModule hovered;
    private HudModule selected;
+   private int sidebarScroll;
 
    public HudEditorScreen() {
       super(class_2561.method_43470("HUD Editor"));
@@ -51,13 +52,27 @@ public class HudEditorScreen extends class_437 {
    }
 
    public boolean method_25401(double mouseX, double mouseY, double horizontal, double vertical) {
+      int sidebarW = 178;
+      int sidebarX = Math.max(12, this.field_22789 - sidebarW - 12);
+      int sidebarY = 62;
+      int sidebarH = Math.max(140, Math.min(this.field_22790 - 82, 46 + this.elements.size() * 22 + 58));
+      int listTop = sidebarY + 30;
+      int detailTop = sidebarY + sidebarH - 62;
+      int listBottom = detailTop - 6;
+      if (mouseX >= sidebarX && mouseX < sidebarX + sidebarW && mouseY >= listTop && mouseY < listBottom) {
+         int viewport = Math.max(1, listBottom - listTop);
+         int maxScroll = Math.max(0, this.elements.size() * 22 - viewport);
+         this.sidebarScroll = Math.max(0, Math.min(maxScroll, this.sidebarScroll - (int)Math.round(vertical * 22.0)));
+         return true;
+      }
+
       if (this.hovered != null && this.hovered.isScalable() && !this.hovered.isLocked()) {
          int[] st = this.hovered.ensureState(this.field_22789, this.field_22790);
          st[2] = Math.max(50, Math.min(300, st[2] + (vertical > 0.0 ? 10 : -10)));
+         Config.save();
          return true;
-      } else {
-         return false;
       }
+      return false;
    }
 
    public void method_25394(class_332 ctx, int mx, int my, float delta) {
@@ -86,6 +101,7 @@ public class HudEditorScreen extends class_437 {
       } else {
          if (keyG) {
             Config.snapGrid = !Config.snapGrid;
+            Config.save();
          }
 
          ctx.method_25294(0, 0, this.field_22789, this.field_22790, Theme.BG_DIM);
@@ -118,7 +134,13 @@ public class HudEditorScreen extends class_437 {
          int sidebarX = Math.max(12, this.field_22789 - sidebarW - 12);
          int sidebarY = 62;
          int sidebarRowH = 22;
-         int sidebarH = Math.min(this.field_22790 - 82, 46 + this.elements.size() * sidebarRowH + 58);
+         int sidebarH = Math.max(140, Math.min(this.field_22790 - 82, 46 + this.elements.size() * sidebarRowH + 58));
+         int listTop = sidebarY + 30;
+         int detailTop = sidebarY + sidebarH - 62;
+         int listBottom = detailTop - 6;
+         int listViewport = Math.max(1, listBottom - listTop);
+         int maxSidebarScroll = Math.max(0, this.elements.size() * sidebarRowH - listViewport);
+         this.sidebarScroll = Math.max(0, Math.min(maxSidebarScroll, this.sidebarScroll));
          boolean overSidebar = mx >= sidebarX && mx < sidebarX + sidebarW && my >= sidebarY && my < sidebarY + sidebarH;
          this.hovered = null;
 
@@ -130,32 +152,29 @@ public class HudEditorScreen extends class_437 {
             }
          }
 
-         if (overSidebar) {
-            int rowY = sidebarY + 30;
-            for (HudModule e : this.elements) {
-               boolean rowOver = mx >= sidebarX + 7 && mx < sidebarX + sidebarW - 7
-                  && my >= rowY && my < rowY + sidebarRowH - 2;
-               if (rowOver) {
-                  if (clickL) {
-                     this.selected = e;
-                  }
-                  if (clickR) {
-                     e.toggle();
-                     Config.save();
-                  }
-                  if (clickM) {
-                     int[] state = e.ensureState(this.field_22789, this.field_22790);
-                     state[3] = state[3] == 1 ? 0 : 1;
-                     Config.save();
-                  }
-                  break;
+         if (overSidebar && my >= listTop && my < listBottom
+            && mx >= sidebarX + 7 && mx < sidebarX + sidebarW - 7) {
+            int selectedIndex = (my - listTop + this.sidebarScroll) / sidebarRowH;
+            if (selectedIndex >= 0 && selectedIndex < this.elements.size()) {
+               HudModule element = this.elements.get(selectedIndex);
+               if (clickL) {
+                  this.selected = element;
                }
-               rowY += sidebarRowH;
+               if (clickR) {
+                  element.toggle();
+                  Config.save();
+               }
+               if (clickM) {
+                  int[] state = element.ensureState(this.field_22789, this.field_22790);
+                  state[3] = state[3] == 1 ? 0 : 1;
+                  Config.save();
+               }
             }
          }
 
-         if (!l) {
+         if (!l && this.dragging != null) {
             this.dragging = null;
+            Config.save();
          }
 
          if (clickL && this.hovered != null && !this.hovered.isLocked()) {
@@ -183,21 +202,26 @@ public class HudEditorScreen extends class_437 {
 
          if (clickR && this.hovered != null) {
             this.hovered.toggle();
+            Config.save();
          }
 
          if (clickM && this.hovered != null) {
             int[] st = this.hovered.ensureState(this.field_22789, this.field_22790);
             st[3] = st[3] == 1 ? 0 : 1;
+            Config.save();
          }
 
          if (keyR) {
-            if (this.hovered != null) {
-               this.hovered.resetState();
+            HudModule target = this.hovered != null ? this.hovered : this.selected;
+            if (target != null) {
+               target.resetState();
             } else {
                for (HudModule ex : this.elements) {
                   ex.resetState();
                }
             }
+            this.sidebarScroll = 0;
+            Config.save();
          }
 
          for (HudModule ex : this.elements) {
@@ -236,8 +260,13 @@ public class HudEditorScreen extends class_437 {
          ctx.method_51433(mc.field_1772, countLabel, sidebarX + sidebarW - 9 - mc.field_1772.method_1727(countLabel),
             sidebarY + 10, Theme.ACCENT, true);
 
-         int rowY = sidebarY + 30;
-         for (HudModule e : this.elements) {
+         ctx.method_44379(sidebarX + 5, listTop, sidebarX + sidebarW - 5, listBottom);
+         for (int i = 0; i < this.elements.size(); i++) {
+            HudModule e = this.elements.get(i);
+            int rowY = listTop + i * sidebarRowH - this.sidebarScroll;
+            if (rowY + sidebarRowH < listTop || rowY > listBottom) {
+               continue;
+            }
             boolean rowOver = mx >= sidebarX + 7 && mx < sidebarX + sidebarW - 7
                && my >= rowY && my < rowY + sidebarRowH - 2;
             boolean isSelected = e == this.selected;
@@ -259,10 +288,16 @@ public class HudEditorScreen extends class_437 {
             if (e.isLocked()) {
                ctx.method_51433(mc.field_1772, "L", sidebarX + sidebarW - 42, rowY + 7, Theme.ACCENT, true);
             }
-            rowY += sidebarRowH;
+         }
+         ctx.method_44380();
+         if (maxSidebarScroll > 0) {
+            int thumbH = Math.max(18, listViewport * listViewport / Math.max(listViewport, this.elements.size() * sidebarRowH));
+            int thumbY = listTop + (listViewport - thumbH) * this.sidebarScroll / maxSidebarScroll;
+            ctx.method_25294(sidebarX + sidebarW - 4, listTop + 2, sidebarX + sidebarW - 2, listBottom - 2, Theme.withAlpha(Theme.TEXT_DIM, 70));
+            ctx.method_25294(sidebarX + sidebarW - 5, thumbY, sidebarX + sidebarW - 1, thumbY + thumbH, Theme.withAlpha(Theme.ACCENT, 215));
          }
 
-         int detailY = sidebarY + 34 + this.elements.size() * sidebarRowH;
+         int detailY = detailTop;
          if (this.selected != null && detailY + 54 < sidebarY + sidebarH) {
             ctx.method_25294(sidebarX + 8, detailY, sidebarX + sidebarW - 8, detailY + 1, Theme.withAlpha(Theme.TEXT_DIM, 65));
             ctx.method_51433(mc.field_1772, "SELECTED", sidebarX + 10, detailY + 9, Theme.TEXT_DIM, true);
