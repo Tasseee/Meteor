@@ -1,13 +1,14 @@
 # Nightfall module audit progress
 
-Inventory snapshot: `8d8ed3639b25c8fb3fb9936c5e950cb132632dfb` (main, 2026-11-21).
-Registered module instances: **110**. The existing detailed ledger covers the previous 102-entry inventory (32 fully reviewed, 6 partial, 64 pending); the 8-entry increase still needs to be reconciled into those status lists.
+Current main inventory snapshot: `2ea57db76db7ee161fe5aefeb22e12cd0241f38a` (2026-12-19).
+A static count of `ModuleManager.init()` on that commit finds **115 distinct registrations**.
+The detailed review ledger below is historical: its 2026-11-21 inventory covered 102 entries (32 fully reviewed, 6 partial, 64 pending). The 13-entry difference has not been reconciled; do not calculate current coverage percentages or treat the old checklist as a complete current inventory until this reconciliation is done.
 
 This file is the shared progress ledger for the scheduled repository audits. Update it only after a module has been checked against registration, settings/defaults, UI/HUD, lifecycle, listeners/resource cleanup, null/boundary handling, logging, threading, performance, compatibility, tests, and documentation. A label-only review is not a full review.
 
 ## Static no-op wiring audit (2026-11-21)
 
-- Registered modules in `ModuleManager.init()`: **110**.
+- Historical registered-module count in this 2026-11-21 pass: **110**. The current main inventory is 115; this no-op audit has not been rerun against that inventory.
 - Confirmed module with no runtime caller in the current source tree: **1 — `GlowESP`**. Its `shouldGlowLocal` / `colorFor` helpers are only defined in `GlowESP.java`; no mixin or renderer invokes them, so the module's outline settings currently have no effect.
 - Confirmed inert sub-feature (not a whole module): `Item Glow → 3D-Kontur`. `ItemGlowMeshRenderer.render()` intentionally returns without drawing because the previous line-mesh path caused render-backend crashes. The 2D/slot glow features remain active.
 - Modules without their own tick/HUD override were cross-checked against their integration points (renderers, mixins, shared helpers, or inherited ESP renderers). No additional definitely-unwired module was found in this pass.
@@ -124,7 +125,7 @@ This file is the shared progress ledger for the scheduled repository audits. Upd
 ## Shared/support code inspected
 - `WaypointManager.java` — invalid JSON entries are now skipped safely (see commit `a66b3e2`).
 - `MapScreen.java`, `Commands.java`, `Storage.java` — Waypoint consumers and data source checked.
-- `Module.java`, `ModuleManager.java` — registration and common lifecycle checked; current `main` registers 102 unique module instances.
+- `Module.java`, `ModuleManager.java` — registration and common lifecycle checked against the historical 102-entry snapshot; current `main` has 115 unique registrations and needs a fresh reconciliation.
 - `GhostSkin.java`, `GhostSkinFeatureRenderer.java` — module registration/settings, own-player and skin-texture guards, alpha clamp, global renderer registration, and matrix push/pop restoration checked; In-Game-Test remains open.
 - `ItemGlow.java`, `ItemGlowRenderer.java`, `HandledScreenAccessor.java`, `nightfall.mixins.json` — hotbar/offhand and handled-inventory render paths, mixin registration, bounds, config-key compatibility and callback lifecycle checked; In-Game-Test remains open. The `Hotbar` toggle also controls offhand.
 - `DebugHud.java`, `ModuleManager.java` — opt-in tick-time diagnostics for AutoShield, ShieldBreaker, AutoPvP, CrystalAura and DTap; fixed-size counters, disabled unless Debug HUD is enabled. Combat execution logic remains out of scope.
@@ -153,7 +154,7 @@ This file is the shared progress ledger for the scheduled repository audits. Upd
 - `AutoPvp` labels its Pearl option `Pearl zum Gegner`; the prior code review confirmed it throws toward the opponent's landing point, not catches a Pearl. This remains a label/identity note only.
 - Watermark uses the player's game-profile name (`method_7334().name()`), not the display component.
 - In-game verification is required for visual behavior such as FakeLag ghost skin rendering.
-- No Gradle wrapper or `src/test` test suite is present. GitHub Actions run `44039685234` on commit `5f7e942922c40f80c9534c93e151f3f16d226d98` completed successfully: the `gradle build --no-daemon` step passed on Java 21 / Gradle 9.2.0. Subsequent commits `e93fe8b`, `997db22` and `feed85b` are documentation-only; the exact current documentation head has not been rebuilt.
+- No Gradle wrapper is present. A small JUnit 5 test baseline for the Minecraft-independent `Theme` utility has been added on the maintenance branch; CI must pass before it can be considered verified. The build still uses Java 21 / Gradle 9.2.0.
 - `ItemGlint` is not a current registered module/class; the active registration is `ItemGlow`. The old `NIGHTFALL/MODULES/ItemGlint.md` is retained as a historical note only.
 
 
