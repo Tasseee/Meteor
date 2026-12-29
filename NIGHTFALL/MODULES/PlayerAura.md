@@ -22,9 +22,14 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `PlayerAura.java`; Kommentar, Kategorie und Renderer-Verknüpfung kennzeichnen die Funktion als kosmetische Aura.
+- Enable/Disable/Weltwechsel setzen den Ground-Status zurück; die Bodensuche prüft maximal sieben Blockpositionen unter dem Spieler pro Tick.
+- Palettenwerte werden über `refreshPalette()` einmal je Frame aufgelöst; die Farbinterpolation selbst ist eine kleine reine Berechnung.
+- Die Klasse enthält keine Zielauswahl- oder Angriffsausführung.
+- **Offen:** Der große `PlayerAuraRenderer` ist separat auf Render-State-Restoration, Partikel-/Geometriebudget und First-Person-Verhalten zu prüfen.
+- **Status:** Statische Prüfung der Modulklasse; Renderer und In-Game-Performance offen.
 
 ## Änderungsprotokoll
 
