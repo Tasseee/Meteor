@@ -18,7 +18,7 @@ Der aktuelle `main`-Stand `2ea57db76db7ee161fe5aefeb22e12cd0241f38a` (2026-12-19
 
 Die folgenden Detailakten und Prüfstatus stammen jedoch aus älteren Inventuren (101/102 Einträge aus November 2026). Sie wurden noch nicht vollständig mit den 120 aktuellen Registrierungen abgeglichen. Deshalb sind die alten Anzahlen und Prozentwerte **historische Angaben**, keine aktuelle Audit-Abdeckung. Neu hinzugekommene Module gelten nicht automatisch als geprüft.
 
-Die aktuelle Inventur umfasst 32 historisch vollständig geprüfte Einträge, 6 historisch teilweise geprüfte und 64 historisch offene Einträge. Weitere 18 Registrierungen hatten im alten Ledger noch keinen Prüfstatus. Die [vollständige Inventur](INVENTORY/2026-12-29.md) listet alle 120 und kennzeichnet historische Statuswerte ausdrücklich.
+Das Fortschritts-Ledger zählt historisch 32 vollständig, 6 teilweise und 64 offene Einträge. Der alte Modulindex zählt abweichend 27/6/69 für dieselben 102 Einträge; fünf Statuszuordnungen müssen noch einzeln abgeglichen werden. Weitere 18 Registrierungen hatten im alten Ledger noch keinen Prüfstatus. Die [vollständige Inventur](INVENTORY/2026-12-29.md) listet alle 120 und kennzeichnet historische Statuswerte ausdrücklich.
 
 ## Projektgrenzen
 
