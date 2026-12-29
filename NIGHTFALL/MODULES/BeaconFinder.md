@@ -22,9 +22,13 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `BeaconFinder.java`.
+- Die Klasse erbt die gemeinsame Block-Entity-ESP-Basis und beschränkt die Auswahl auf Beacon-Block-Entities.
+- Die Koordinatenanzeige ist optional; es gibt in der Modulklasse keine eigenen Threads, Listener oder persistente Daten.
+- Die Basisklasse `BlockEntityEsp` übernimmt Suche, Reichweitenbegrenzung und HUD-Zeichnung und ist im Rahmen dieser Einzelprüfung nicht vollständig neu auditiert.
+- **Status:** Modul-spezifische Auswahl-/Label-Logik geprüft; Audit der Basisklasse und In-Game-Test offen.
 
 ## Änderungsprotokoll
 
