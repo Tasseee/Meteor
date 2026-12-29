@@ -22,9 +22,14 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `GlassChams.java`.
+- Spieler-/Item-Anzeige, eigener Spieler, Unsichtbarkeit, Reichweite, Alpha und Glow-Schichten werden separat über begrenzte Settings gesteuert.
+- Die lokale Spielerreferenz und Welt werden in `shouldRenderPlayer` geprüft; der eigene Spieler wird zusätzlich an die First-Person-Kameraeinstellung gebunden.
+- **Wartungsrisiko:** `shouldRenderPlayer(entityId)` durchsucht die gesamte Player-Liste bei jedem Aufruf. Falls der Renderer die Methode pro gerendertem Modell mehrfach abfragt, kann das bei vielen Spielern unnötige lineare Suchen verursachen. Erst mit Profiler-Messung bewerten.
+- **Offen:** Mixin-/Renderer-State-Restoration, Items und lokale First-Person-Sonderfälle sind hier noch nicht geprüft.
+- **Status:** Statische Modulklassen-Prüfung; In-Game- und Renderpfadtest offen.
 
 ## Änderungsprotokoll
 
