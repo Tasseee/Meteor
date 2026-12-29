@@ -22,9 +22,13 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `ChinaHat.java`.
+- Kleine reine Einstellungs-/Getter-Klasse für ein dekoratives Third-Person-Renderfeature.
+- Radius, Höhe, Randbreite und Rotationsgeschwindigkeit sind begrenzt; keine eigenen Listener, Threads oder persistenten Daten.
+- **Offen:** Renderer-Registrierung, Matrix-/State-Restoration und Third-Person-/First-Person-Verhalten separat prüfen.
+- **Status:** Modulklasse statisch geprüft; Renderer und In-Game-Test offen.
 
 ## Änderungsprotokoll
 
