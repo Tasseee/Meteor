@@ -23,6 +23,10 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     // Needed on the compile classpath; fabric.mod.json nests the same jar at runtime.
     compileOnly files("src/main/java/META-INF/jars/seedcrackerX-2.15.6.jar")
+
+    // Unit tests for pure, Minecraft-independent utilities.
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.12.2'
 }
 
 processResources {
@@ -37,10 +41,40 @@ tasks.withType(JavaCompile).configureEach {
     it.options.encoding = 'UTF-8'
 }
 
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
 java {
     withSourcesJar()
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
+}
+
+// Keep the version shown by the client in sync with mod_version in gradle.properties.
+tasks.register('verifyVersionConsistency') {
+    group = 'verification'
+    description = 'Checks that Nightfall.VERSION matches the Gradle project version.'
+
+    doLast {
+        def sourceFile = file('src/main/java/dev/nightfall/Nightfall.java')
+        def matcher = sourceFile.text =~ /public static final String VERSION = "([^"]+)";/
+
+        if (!matcher.find()) {
+            throw new GradleException('Could not find Nightfall.VERSION in Nightfall.java')
+        }
+
+        def sourceVersion = matcher.group(1)
+        if (sourceVersion != project.version.toString()) {
+            throw new GradleException(
+                "Version mismatch: Nightfall.VERSION=${sourceVersion}, mod_version=${project.version}"
+            )
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('verifyVersionConsistency')
 }
 
 // Configure lazily so this also works if Loom registers sourcesJar after this script.

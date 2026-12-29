@@ -33,3 +33,13 @@ Das Modul verändert **nicht** das echte Wetter, die Tageszeit, Weltzustände od
 - [ ] Farb- und Deckkraft-Einstellungen
 - [ ] Ausblenden in Inventar und Menüs
 - [ ] Build und In-Game-Test
+
+
+## Statische Codeprüfung (2026-12-29)
+
+- **Quelle:** `FakeRain.java`.
+- Das Feature ist ein rein clientseitiges HUD-Overlay; es ändert das Minecraft-Wetter nicht.
+- Die Tropfenzahl ist auf 20–500 begrenzt, Geschwindigkeit und Deckkraft sind begrenzt, und der Renderpfad beendet sich bei fehlendem Spieler/Welt oder geöffneter UI.
+- X- und Y-Zeichnungsgrenzen werden innerhalb der HUD-Abmessungen gehalten.
+- **Risiko / Testbedarf:** Bis zu 500 HUD-Rechtecke pro Frame können bei hoher Auflösung bzw. schwächerer Hardware sichtbar sein; Profiler-/In-Game-Test fehlt.
+- **Status:** Statische Prüfung der Modulklasse; Render- und Performanceverhalten nicht im Spiel verifiziert.

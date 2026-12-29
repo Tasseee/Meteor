@@ -1,13 +1,37 @@
 # Nightfall module audit progress
 
-Inventory snapshot: `8d8ed3639b25c8fb3fb9936c5e950cb132632dfb` (main, 2026-11-21).
-Registered module instances: **110**. The existing detailed ledger covers the previous 102-entry inventory (32 fully reviewed, 6 partial, 64 pending); the 8-entry increase still needs to be reconciled into those status lists.
+Current main inventory snapshot: `2ea57db76db7ee161fe5aefeb22e12cd0241f38a` (2026-12-19).
+A static count of `ModuleManager.init()` on that commit finds **120 distinct registrations**.
+The historical 2026-11-21 ledger accounts for 102 entries (32 previously marked fully reviewed, 6 partial, 64 pending). The remaining **18 current registrations** had no status in that ledger and are now separately inventoried. Historical completion labels have not yet been revalidated against the current main commit.
 
 This file is the shared progress ledger for the scheduled repository audits. Update it only after a module has been checked against registration, settings/defaults, UI/HUD, lifecycle, listeners/resource cleanup, null/boundary handling, logging, threading, performance, compatibility, tests, and documentation. A label-only review is not a full review.
 
+## Current registration reconciliation (2026-12-29)
+
+- Current main commit: `2ea57db76db7ee161fe5aefeb22e12cd0241f38a`.
+- Current registrations: **120**.
+- Historical ledger status: **32** previously full, **6** partial, **64** open.
+- New registrations without an old ledger status: **18**, all still open.
+- The 18 newly inventoried entries are `LogoutSpots`, `EntityEsp2D`, `KillEffect`, `PlayerAura`, `TargetBlockOutline`, `BlockHighlight`, `FakeRain`, `SkyRibbons`, `JumpWave`, `ChinaHat`, `FakeName`, `ItemTimer`, `Favorites`, `Fog`, `WebHit`, `GlassChams`, `AncientDepri` and `BeaconFinder`.
+- Initial documentation records exist for the 17 modules that previously lacked a module page; `FakeRain` already had a page.
+- This is an inventory reconciliation, not a complete audit. Static module-class notes have since been added for 17 of the 18 new entries; `WebHit` is deliberately excluded from combat/raycast review. No module was promoted to a fully verified status.
+
+See the [complete 120-module inventory](NIGHTFALL/INVENTORY/2026-12-29.md).
+
+### Static review of the 18 previously untracked registrations (2026-12-29)
+
+- **17 module-class reviews recorded:** LogoutSpots, EntityEsp2D, KillEffect, PlayerAura, TargetBlockOutline, BlockHighlight, FakeRain, SkyRibbons, JumpWave, ChinaHat, FakeName, ItemTimer, Favorites, Fog, GlassChams, AncientDepri and BeaconFinder.
+- **WebHit:** registration/category only; raycast/combat behavior is outside this review.
+- **Not yet complete:** shared renderer/mixin/base-class paths, broader regression tests and in-game behavior.
+- **No full-audit status changed** as a result of these static inspections.
+- Notable issues for follow-up: Fog start/end value ordering; AncientDepri's lack of a strict per-tick scan budget; KillEffect's possible despawn-vs-death ambiguity; cache/allocation/performance checks for Favorites, ItemTimer, GlassChams, SkyRibbons and JumpWave.
+
+
+- **Historical count conflict:** this ledger lists 32 full / 6 partial / 64 pending; the historical `NIGHTFALL/MODULE_INDEX.md` summary lists 27 full / 6 partial / 69 open for the same 102 entries. Five status assignments differ. The named checklist entries are preserved, but the five differences must be reconciled before reporting a single historical coverage percentage.
+
 ## Static no-op wiring audit (2026-11-21)
 
-- Registered modules in `ModuleManager.init()`: **110**.
+- Historical registered-module count in this 2026-11-21 pass: **110**. The current main inventory is 120; this no-op audit has not been rerun against that inventory.
 - Confirmed module with no runtime caller in the current source tree: **1 — `GlowESP`**. Its `shouldGlowLocal` / `colorFor` helpers are only defined in `GlowESP.java`; no mixin or renderer invokes them, so the module's outline settings currently have no effect.
 - Confirmed inert sub-feature (not a whole module): `Item Glow → 3D-Kontur`. `ItemGlowMeshRenderer.render()` intentionally returns without drawing because the previous line-mesh path caused render-backend crashes. The 2D/slot glow features remain active.
 - Modules without their own tick/HUD override were cross-checked against their integration points (renderers, mixins, shared helpers, or inherited ESP renderers). No additional definitely-unwired module was found in this pass.
@@ -124,7 +148,7 @@ This file is the shared progress ledger for the scheduled repository audits. Upd
 ## Shared/support code inspected
 - `WaypointManager.java` — invalid JSON entries are now skipped safely (see commit `a66b3e2`).
 - `MapScreen.java`, `Commands.java`, `Storage.java` — Waypoint consumers and data source checked.
-- `Module.java`, `ModuleManager.java` — registration and common lifecycle checked; current `main` registers 102 unique module instances.
+- `Module.java`, `ModuleManager.java` — registration and common lifecycle checked against the historical 102-entry snapshot; current `main` has 120 unique registrations; the new 120-entry inventory is in `NIGHTFALL/INVENTORY/2026-12-29.md`.
 - `GhostSkin.java`, `GhostSkinFeatureRenderer.java` — module registration/settings, own-player and skin-texture guards, alpha clamp, global renderer registration, and matrix push/pop restoration checked; In-Game-Test remains open.
 - `ItemGlow.java`, `ItemGlowRenderer.java`, `HandledScreenAccessor.java`, `nightfall.mixins.json` — hotbar/offhand and handled-inventory render paths, mixin registration, bounds, config-key compatibility and callback lifecycle checked; In-Game-Test remains open. The `Hotbar` toggle also controls offhand.
 - `DebugHud.java`, `ModuleManager.java` — opt-in tick-time diagnostics for AutoShield, ShieldBreaker, AutoPvP, CrystalAura and DTap; fixed-size counters, disabled unless Debug HUD is enabled. Combat execution logic remains out of scope.
@@ -153,7 +177,7 @@ This file is the shared progress ledger for the scheduled repository audits. Upd
 - `AutoPvp` labels its Pearl option `Pearl zum Gegner`; the prior code review confirmed it throws toward the opponent's landing point, not catches a Pearl. This remains a label/identity note only.
 - Watermark uses the player's game-profile name (`method_7334().name()`), not the display component.
 - In-game verification is required for visual behavior such as FakeLag ghost skin rendering.
-- No Gradle wrapper or `src/test` test suite is present. GitHub Actions run `44039685234` on commit `5f7e942922c40f80c9534c93e151f3f16d226d98` completed successfully: the `gradle build --no-daemon` step passed on Java 21 / Gradle 9.2.0. Subsequent commits `e93fe8b`, `997db22` and `feed85b` are documentation-only; the exact current documentation head has not been rebuilt.
+- No Gradle wrapper is present. A small JUnit 5 test baseline for the Minecraft-independent `Theme` utility has been added on the maintenance branch; CI must pass before it can be considered verified. The build still uses Java 21 / Gradle 9.2.0.
 - `ItemGlint` is not a current registered module/class; the active registration is `ItemGlow`. The old `NIGHTFALL/MODULES/ItemGlint.md` is retained as a historical note only.
 
 

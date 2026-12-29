@@ -1,13 +1,19 @@
 # Modulindex
 
-**Aktueller Inventur-Abgleich:** `c09a4d91fc968b75a3292027ba91beab89385234`  
-**Nutzungsanzeige:** Aktivierungen und aktive Zeit stehen bei jedem Modul im ClickGUI; Details in [`MODULE_USAGE.md`](MODULE_USAGE.md).  
-**Letzte Code-Prüfungen:** `BaseFinder`, `AdvancedWorldOverlay`, `AutoCraftPlanner`, `AutoSmelter`, `DroppedItemNotifier`, `LowHealthWarning`, `CustomCrosshair`, `DebugHud`, `AutoBreed`, `BlockNotifier`, `FavoriteChunk`, `FirstPersonStyle`, `Hats`, `MovementParticles`, `ParticleTrail`, `SkyVisuals`, `BlockESP`, `ChunkEsp`, `ItemEsp`, `StorageEsp`, `EntityEsp`, `PlayerEsp`, `SpawnerEsp`, `AutoFish` und `AutoSign`, `GUITheme`, `FriendManager`, `HitParticles`, `JumpCircles`, `Minimap`, `ModuleList` und `ScannerHud`, `FakeStats`, `GlowESP`, `SafeWalk`, `Step`, `WeaponAnimations`, `WorldLyrics`, `SpotifyLyricsHud`, `AutoFarm` und `LootDropFinder`, `FreeLook`, `Freecam`, `TargetMarker`, `StructureESP`, `OreESP`, `StaffWatch`, `AntiVanishHints` und `SpawnerProtect`, `BoatFly`, `ElytraFly`, `Fly`, `Jesus`, `LongJump`, `NoFall`, `Speed`, `Sprint` und `WaterWalk`, `GhostSkin`, `ItemGlow` (Rendererpfade geprüft; In-Game-Tests offen) (Build-/In-Game-Tests offen)  
-**Quelle:** `src/main/java/dev/nightfall/module/ModuleManager.java`  
-**SHA der Quelle:** `7329859ce075c9708f749f30b00e904fdf523d6b`  
-**Registrierungen:** **102** – jede genau einmal im aktualisierten Audit-Ledger abgebildet.
+> **Inventurwarnung (2026-12-29):** Der aktuelle `main`-Commit `2ea57db76db7ee161fe5aefeb22e12cd0241f38a` enthält 120 eindeutige Registrierungen in `ModuleManager.init()`. Die nachfolgende Liste und ihre Prüfstatus basieren auf einer älteren 102-Einträge-Inventur. Sie ist deshalb nicht vollständig aktuell; fehlende/neue Registrierungen müssen ergänzt und einzeln geprüft werden. Die historischen Statuszahlen sind keine aktuelle Audit-Abdeckung.
 
-## Prüfstatus
+
+**Aktueller main-Commit:** `2ea57db76db7ee161fe5aefeb22e12cd0241f38a`  
+**Nutzungsanzeige:** Aktivierungen und aktive Zeit stehen bei jedem Modul im ClickGUI; Details in [`MODULE_USAGE.md`](MODULE_USAGE.md).  
+**Historisch dokumentierte Code-Prüfungen (nicht erneut am aktuellen Commit bestätigt):** `BaseFinder`, `AdvancedWorldOverlay`, `AutoCraftPlanner`, `AutoSmelter`, `DroppedItemNotifier`, `LowHealthWarning`, `CustomCrosshair`, `DebugHud`, `AutoBreed`, `BlockNotifier`, `FavoriteChunk`, `FirstPersonStyle`, `Hats`, `MovementParticles`, `ParticleTrail`, `SkyVisuals`, `BlockESP`, `ChunkEsp`, `ItemEsp`, `StorageEsp`, `EntityEsp`, `PlayerEsp`, `SpawnerEsp`, `AutoFish` und `AutoSign`, `GUITheme`, `FriendManager`, `HitParticles`, `JumpCircles`, `Minimap`, `ModuleList` und `ScannerHud`, `FakeStats`, `GlowESP`, `SafeWalk`, `Step`, `WeaponAnimations`, `WorldLyrics`, `SpotifyLyricsHud`, `AutoFarm` und `LootDropFinder`, `FreeLook`, `Freecam`, `TargetMarker`, `StructureESP`, `OreESP`, `StaffWatch`, `AntiVanishHints` und `SpawnerProtect`, `BoatFly`, `ElytraFly`, `Fly`, `Jesus`, `LongJump`, `NoFall`, `Speed`, `Sprint` und `WaterWalk`, `GhostSkin`, `ItemGlow` (Rendererpfade geprüft; In-Game-Tests offen) (Build-/In-Game-Tests offen)  
+**Quelle:** `src/main/java/dev/nightfall/module/ModuleManager.java`  
+**SHA der ModuleManager-Datei:** `${mmMain.result.sha}`  
+**Aktuelle Registrierungen:** **120**. Vollständige Liste: [Inventur 2026-12-29](INVENTORY/2026-12-29.md).
+
+## Historischer Prüfstatus (102-Einträge-Snapshot)
+
+> **Zählabweichung:** Diese Index-Zusammenfassung zählt 27 vollständig / 6 teilweise / 69 offen. Das detaillierte `MODULE_AUDIT_PROGRESS.md` führt 32 vollständig / 6 teilweise / 64 offen auf. Beide summieren sich auf 102; die fünf abweichenden Statusfälle sind noch nicht einzeln abgeglichen. Die aktuellen 120 Registrierungen und die historische Abweichung sind in [Inventur 2026-12-29](INVENTORY/2026-12-29.md) dokumentiert.
+
 
 | Auditstatus | Anzahl | Anteil |
 |---|---:|---:|
@@ -17,6 +23,10 @@
 | **Gesamt** | **102** | **100 %** |
 
 Maßgeblich ist `MODULE_AUDIT_PROGRESS.md`. Ein Code-Review mit offenem Laufzeittest zählt nicht automatisch als vollständiger Audit.
+
+## Historische Modulliste (102-Einträge-Snapshot)
+
+Die folgende alphabetische Tabelle stammt aus dem früheren 102-Einträge-Audit. Die zusätzlichen 18 Einträge des aktuellen `main` sind im Abschnitt „Neu inventarisierte Registrierungen“ und in der [aktuellen 120er-Inventur](INVENTORY/2026-12-29.md) aufgeführt.
 
 ## Alle registrierten Module
 
@@ -60,7 +70,8 @@ Maßgeblich ist `MODULE_AUDIT_PROGRESS.md`. Ein Code-Review mit offenem Laufzeit
 | [`ElytraFly`](MODULES/ElytraFly.md) | `src/main/java/dev/nightfall/modules/ElytraFly.java` | Code geprüft; Laufzeittest offen |
 | [`EntityEsp`](MODULES/EntityEsp.md) | `src/main/java/dev/nightfall/modules/EntityEsp.java` | Code geprüft; Laufzeittest offen |
 | [`FakeBases`](MODULES/FakeBases.md) | `src/main/java/dev/nightfall/modules/FakeBases.java` | Vollständig geprüft |
-| [`FakeLag`](MODULES/FakeLag.md) | `src/main/java/dev/nightfall/modules/FakeLag.java` | Teilweise geprüft |\n| [`FakeRain`](MODULES/FakeRain.md) | `src/main/java/dev/nightfall/modules/FakeRain.java` | Code erstellt; Build-/In-Game-Test offen |
+| [`FakeLag`](MODULES/FakeLag.md) | `src/main/java/dev/nightfall/modules/FakeLag.java` | Teilweise geprüft |
+| [`FakeRain`](MODULES/FakeRain.md) | `src/main/java/dev/nightfall/modules/FakeRain.java` | Code erstellt; Build-/In-Game-Test offen |
 | [`FakeStats`](MODULES/FakeStats.md) | `src/main/java/dev/nightfall/modules/FakeStats.java` | Code geprüft; Laufzeittest offen |
 | [`FavoriteChunk`](MODULES/FavoriteChunk.md) | `src/main/java/dev/nightfall/modules/FavoriteChunk.java` | Code geprüft; Laufzeittest offen |
 | [`FirstPersonStyle`](MODULES/FirstPersonStyle.md) | `src/main/java/dev/nightfall/modules/FirstPersonStyle.java` | Code geprüft; Laufzeittest offen |
@@ -124,6 +135,33 @@ Maßgeblich ist `MODULE_AUDIT_PROGRESS.md`. Ein Code-Review mit offenem Laufzeit
 | [`Waypoints`](MODULES/Waypoints.md) | `src/main/java/dev/nightfall/modules/Waypoints.java` | Vollständig geprüft |
 | [`WeaponAnimations`](MODULES/WeaponAnimations.md) | `src/main/java/dev/nightfall/modules/WeaponAnimations.java` | Code geprüft; Laufzeittest offen |
 | [`WorldLyrics`](MODULES/WorldLyrics.md) | `src/main/java/dev/nightfall/modules/WorldLyrics.java` | Code geprüft; Laufzeittest offen |
+
+## Neu inventarisierte Registrierungen (Audit offen)
+
+Diese 18 registrierten Module hatten im bisherigen Detail-Ledger noch keinen Prüfstatus. Für 17 der 18 neu inventarisierten Module wurden statische Modulklassen-Prüfungen in den Modulakten dokumentiert. Das ist keine vollständige Audit- oder In-Game-Freigabe; WebHit blieb wegen seiner Combat-/Raycast-Funktion ausdrücklich außerhalb der Codeprüfung.
+
+| Modul | Modulakte | Status |
+|---|---|---|
+| LogoutSpots | [LogoutSpots.md](MODULES/LogoutSpots.md) | Audit offen |
+| EntityEsp2D | [EntityEsp2D.md](MODULES/EntityEsp2D.md) | Audit offen |
+| KillEffect | [KillEffect.md](MODULES/KillEffect.md) | Audit offen |
+| PlayerAura | [PlayerAura.md](MODULES/PlayerAura.md) | Audit offen |
+| TargetBlockOutline | [TargetBlockOutline.md](MODULES/TargetBlockOutline.md) | Audit offen |
+| BlockHighlight | [BlockHighlight.md](MODULES/BlockHighlight.md) | Audit offen |
+| FakeRain | [FakeRain.md](MODULES/FakeRain.md) | Inventarisiert; Audit offen |
+| SkyRibbons | [SkyRibbons.md](MODULES/SkyRibbons.md) | Audit offen |
+| JumpWave | [JumpWave.md](MODULES/JumpWave.md) | Audit offen |
+| ChinaHat | [ChinaHat.md](MODULES/ChinaHat.md) | Audit offen |
+| FakeName | [FakeName.md](MODULES/FakeName.md) | Audit offen |
+| ItemTimer | [ItemTimer.md](MODULES/ItemTimer.md) | Audit offen |
+| Favorites | [Favorites.md](MODULES/Favorites.md) | Audit offen |
+| Fog | [Fog.md](MODULES/Fog.md) | Audit offen |
+| WebHit | [WebHit.md](MODULES/WebHit.md) | Audit offen |
+| GlassChams | [GlassChams.md](MODULES/GlassChams.md) | Audit offen |
+| AncientDepri | [AncientDepri.md](MODULES/AncientDepri.md) | Audit offen |
+| BeaconFinder | [BeaconFinder.md](MODULES/BeaconFinder.md) | Audit offen |
+
+Die historischen Prozentwerte oben beziehen sich weiterhin nur auf die frühere 102-Einträge-Inventur und dürfen nicht auf die aktuelle Gesamtzahl übertragen werden.
 
 ## Legende
 
