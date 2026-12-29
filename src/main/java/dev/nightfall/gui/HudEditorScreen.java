@@ -23,6 +23,7 @@ public class HudEditorScreen extends class_437 {
    private int dragDx;
    private int dragDy;
    private HudModule hovered;
+   private HudModule selected;
 
    public HudEditorScreen() {
       super(class_2561.method_43470("HUD Editor"));
@@ -33,6 +34,7 @@ public class HudEditorScreen extends class_437 {
       this.prevR2 = GLFW.glfwGetKey(h, 82) == 1;
       this.prevG = GLFW.glfwGetKey(h, 71) == 1;
       this.prevKey = GLFW.glfwGetKey(h, Config.hudKey) == 1;
+      this.selected = this.elements.isEmpty() ? null : this.elements.get(0);
    }
 
    public boolean method_25421() {
@@ -112,11 +114,43 @@ public class HudEditorScreen extends class_437 {
 
          ctx.method_25294(this.field_22789 / 2, 0, this.field_22789 / 2 + 1, this.field_22790, 587202559);
          ctx.method_25294(0, this.field_22790 / 2, this.field_22789, this.field_22790 / 2 + 1, 587202559);
+         int sidebarW = 178;
+         int sidebarX = Math.max(12, this.field_22789 - sidebarW - 12);
+         int sidebarY = 62;
+         int sidebarRowH = 22;
+         int sidebarH = Math.min(this.field_22790 - 82, 46 + this.elements.size() * sidebarRowH + 58);
+         boolean overSidebar = mx >= sidebarX && mx < sidebarX + sidebarW && my >= sidebarY && my < sidebarY + sidebarH;
          this.hovered = null;
 
-         for (HudModule e : this.elements) {
-            if ((e.isEnabled() || e.width() > 0) && hit(e, mx, my, this.field_22789, this.field_22790)) {
-               this.hovered = e;
+         if (!overSidebar) {
+            for (HudModule e : this.elements) {
+               if ((e.isEnabled() || e.width() > 0) && hit(e, mx, my, this.field_22789, this.field_22790)) {
+                  this.hovered = e;
+               }
+            }
+         }
+
+         if (overSidebar) {
+            int rowY = sidebarY + 30;
+            for (HudModule e : this.elements) {
+               boolean rowOver = mx >= sidebarX + 7 && mx < sidebarX + sidebarW - 7
+                  && my >= rowY && my < rowY + sidebarRowH - 2;
+               if (rowOver) {
+                  if (clickL) {
+                     this.selected = e;
+                  }
+                  if (clickR) {
+                     e.toggle();
+                     Config.save();
+                  }
+                  if (clickM) {
+                     int[] state = e.ensureState(this.field_22789, this.field_22790);
+                     state[3] = state[3] == 1 ? 0 : 1;
+                     Config.save();
+                  }
+                  break;
+               }
+               rowY += sidebarRowH;
             }
          }
 
@@ -125,6 +159,7 @@ public class HudEditorScreen extends class_437 {
          }
 
          if (clickL && this.hovered != null && !this.hovered.isLocked()) {
+            this.selected = this.hovered;
             int[] p = this.hovered.pos(this.field_22789, this.field_22790);
             this.hovered.ensureState(this.field_22789, this.field_22790);
             this.dragging = this.hovered;
@@ -174,7 +209,7 @@ public class HudEditorScreen extends class_437 {
             }
 
             int baseCol = ex.isEnabled() ? -1996488705 : 1157627903;
-            int col = ex == this.hovered ? Theme.ACCENT : baseCol;
+            int col = ex == this.hovered || ex == this.selected ? Theme.ACCENT : baseCol;
             ctx.method_25294(p[0] - 1, p[1] - 1, p[0] + ew + 1, p[1], col);
             ctx.method_25294(p[0] - 1, p[1] + eh, p[0] + ew + 1, p[1] + eh + 1, col);
             ctx.method_25294(p[0] - 1, p[1], p[0], p[1] + eh, col);
@@ -188,7 +223,59 @@ public class HudEditorScreen extends class_437 {
             }
          }
 
-         String help = "Ziehen: verschieben | Rechtsklick: ein/aus | Mausrad: Groesse | Mittelklick: sperren | R: reset | G: Raster "
+         ctx.method_25294(sidebarX, sidebarY, sidebarX + sidebarW, sidebarY + sidebarH, Theme.PANEL);
+         ctx.method_25294(sidebarX, sidebarY, sidebarX + sidebarW, sidebarY + 2, Theme.ACCENT);
+         ctx.method_51433(mc.field_1772, "HUD ELEMENTS", sidebarX + 9, sidebarY + 10, Theme.TEXT, true);
+         int enabledCount = 0;
+         for (HudModule e : this.elements) {
+            if (e.isEnabled()) {
+               enabledCount++;
+            }
+         }
+         String countLabel = enabledCount + "/" + this.elements.size() + " ON";
+         ctx.method_51433(mc.field_1772, countLabel, sidebarX + sidebarW - 9 - mc.field_1772.method_1727(countLabel),
+            sidebarY + 10, Theme.ACCENT, true);
+
+         int rowY = sidebarY + 30;
+         for (HudModule e : this.elements) {
+            boolean rowOver = mx >= sidebarX + 7 && mx < sidebarX + sidebarW - 7
+               && my >= rowY && my < rowY + sidebarRowH - 2;
+            boolean isSelected = e == this.selected;
+            int rowColor = isSelected
+               ? Theme.withAlpha(Theme.ACCENT, 78)
+               : rowOver ? Theme.withAlpha(Theme.ACCENT, 34) : Theme.withAlpha(Theme.TEXT_DIM, 20);
+            ctx.method_25294(sidebarX + 7, rowY, sidebarX + sidebarW - 7, rowY + sidebarRowH - 2, rowColor);
+            ctx.method_25294(sidebarX + 10, rowY + 6, sidebarX + 12, rowY + 14,
+               e.isEnabled() ? Theme.ACCENT : Theme.TEXT_DIM);
+            String elementName = e.getName();
+            while (mc.field_1772.method_1727(elementName) > 92 && elementName.length() > 6) {
+               elementName = elementName.substring(0, elementName.length() - 2) + "…";
+            }
+            ctx.method_51433(mc.field_1772, elementName, sidebarX + 16, rowY + 7,
+               e.isEnabled() ? Theme.TEXT : Theme.TEXT_DIM, false);
+            String stateLabel = e.isEnabled() ? "ON" : "OFF";
+            ctx.method_51433(mc.field_1772, stateLabel, sidebarX + sidebarW - 31, rowY + 7,
+               e.isEnabled() ? Theme.ACCENT : Theme.TEXT_DIM, true);
+            if (e.isLocked()) {
+               ctx.method_51433(mc.field_1772, "L", sidebarX + sidebarW - 42, rowY + 7, Theme.ACCENT, true);
+            }
+            rowY += sidebarRowH;
+         }
+
+         int detailY = sidebarY + 34 + this.elements.size() * sidebarRowH;
+         if (this.selected != null && detailY + 54 < sidebarY + sidebarH) {
+            ctx.method_25294(sidebarX + 8, detailY, sidebarX + sidebarW - 8, detailY + 1, Theme.withAlpha(Theme.TEXT_DIM, 65));
+            ctx.method_51433(mc.field_1772, "SELECTED", sidebarX + 10, detailY + 9, Theme.TEXT_DIM, true);
+            ctx.method_51433(mc.field_1772, this.selected.getName(), sidebarX + 10, detailY + 22, Theme.TEXT, true);
+            int[] selectedPos = this.selected.pos(this.field_22789, this.field_22790);
+            String positionLabel = "X " + selectedPos[0] + "  Y " + selectedPos[1];
+            ctx.method_51433(mc.field_1772, positionLabel, sidebarX + 10, detailY + 34, Theme.TEXT_DIM, false);
+            String scaleLabel = Math.round(this.selected.scale() * 100.0F) + "%  "
+               + (this.selected.isLocked() ? "LOCKED" : "UNLOCKED");
+            ctx.method_51433(mc.field_1772, scaleLabel, sidebarX + 10, detailY + 46, Theme.TEXT_DIM, false);
+         }
+
+         String help = "Ziehen: bewegen | Liste: wählen | Rechtsklick: ein/aus | Mausrad: Größe | Mittelklick: sperren | R: reset | G: Raster "
             + (Config.snapGrid ? "an" : "aus");
          int helpW = Math.min(this.field_22789 - 24, mc.field_1772.method_1727(help) + 22);
          int helpX = (this.field_22789 - helpW) / 2;
