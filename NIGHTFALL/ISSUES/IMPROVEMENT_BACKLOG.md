@@ -40,7 +40,7 @@ Nicht bestätigte Beobachtungen dürfen nicht als Bugs oder behobene Probleme au
 
 - **Quelle:** GitHub-Compare am 2026-12-29.
 - **Status:** Bestätigter Repository-Befund; Integrationsentscheidung offen.
-- **Befund:** `main` und `feature/nightfall-module-overhaul-final-20261219` waren 408 Commits voraus bzw. 40 Commits zurück und haben unterschiedliche Modulbestände. Die Branches dürfen nicht blind zusammengeführt werden.
+- **Befund:** `main` und `feature/nightfall-module-overhaul-final-20261219` waren 408 Commits voraus bzw. 40 Commits zurück und haben unterschiedliche Modulbestände. Die Branches dürfen nicht blind zusammengeführt werden. Aktuell: main 120 Registrierungen, Feature 88; 79 gemeinsam, 41 nur main, 9 nur Feature.
 - **Nächster Schritt:** Eine kanonische Basis festlegen, Änderungen nach Themen gruppieren und Konflikte/entfernte Module einzeln prüfen.
 
 ### NF-OPS-0002 – Dekompilierte/intermediäre Quelltexte
@@ -54,7 +54,7 @@ Nicht bestätigte Beobachtungen dürfen nicht als Bugs oder behobene Probleme au
 
 - **Quelle:** Statischer Abgleich von `ModuleManager.init()` mit dem Audit-Ledger.
 - **Status:** Bestätigter Dokumentationsfehler.
-- **Befund:** Der aktuelle `main`-Stand hat 115 Registrierungen; detaillierte Auditlisten zählen ältere Inventuren mit 101/102 Einträgen.
+- **Befund:** Der aktuelle `main`-Stand hat 120 Registrierungen; das alte Detail-Ledger deckt 102 Statuszeilen ab. 18 Registrierungen wurden separat neu inventarisiert und sind noch offen.
 - **Nächster Schritt:** Die Liste der 115 Registrierungen exportieren, fehlende Einträge ergänzen und jeden Prüfstatus erst nach Code- und ggf. Laufzeittest vergeben.
 
 ### NF-OPS-0004 – Große GUI-/Utility-Klassen
