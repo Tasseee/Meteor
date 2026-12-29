@@ -22,9 +22,14 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `SkyRibbons.java`; visuelles Modul mit Enable-/Disable-/WorldLeave-Reset.
+- Himmelssicht wird höchstens alle 250 ms neu geprüft; der vertikale Check ist auf 128 Blockpositionen begrenzt.
+- Boden-Sampling nutzt einen Cache mit Radius bis 20 und begrenzt die Arbeit auf 64 Spalten pro Frame; Cache wird zeitgesteuert erneuert.
+- Frame-Delta wird auf 0–100 ms begrenzt, um Sprünge bei langen Frames zu dämpfen.
+- **Risiko / Testbedarf:** Die kombinierte Render-/Blockabfrage-Last ist trotz Budget zu profilieren, besonders bei hoher Auflösung und langsamer GPU. Cache-Verhalten beim schnellen Wechsel zwischen Dimensionen muss im Spiel geprüft werden.
+- **Status:** Statische Prüfung der Modulklasse; Rendererpfad/In-Game-Verhalten offen.
 
 ## Änderungsprotokoll
 
