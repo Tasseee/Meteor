@@ -22,9 +22,14 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `BlockHighlight.java`.
+- Verwendet HUD-Projektion statt eigener Welt-Vertex-Einreichung; Stil, Füllung, Farbe und Animation haben begrenzte Settings.
+- Unterstützt Glide und ExactShape. Die Zahl der Shape-Teilboxen wird auf 64 begrenzt.
+- Welt-/Spieler-/Projektions-Guards sind vorhanden; Disable und Weltwechsel setzen Boxen, Alpha und Frame-Timer zurück.
+- Wie bei `TargetBlockOutline` wird ein Ziel ohne Kollisionsfläche direkt darunter verworfen.
+- **Status:** Statische Modulklassen-Prüfung abgeschlossen; verschiedene Blockformen, Offscreen-Raycast und Render-Backend im Spiel testen.
 
 ## Änderungsprotokoll
 
