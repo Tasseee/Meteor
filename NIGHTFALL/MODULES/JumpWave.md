@@ -22,9 +22,14 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `JumpWave.java`; ausdrücklich rein visuelles Modul.
+- Weltwechsel, Disable und fehlende Welt/Spielerreferenzen setzen Wellen, Scan-Jobs und Tracking-Zustand zurück.
+- Wellenzahl ist begrenzt; pro Tick werden maximal 256 Spalten verarbeitet. Radius, Dauer, Höhe und maximale Wellenzahl haben begrenzte Settings.
+- Terrain-Abfragen verwenden nur den aktuellen Weltzustand und begrenzte vertikale Suchbereiche.
+- **Risiko / Testbedarf:** Das Offset-Array wird bei jeder neuen Welle synchron aufgebaut; mehrere schnelle Sprung-/Landeevents können gleichzeitig mehrere Scan-Jobs erzeugen. Maximalfall in einem In-Game-Profiler prüfen.
+- **Status:** Statische Modulklassen-Prüfung; Renderer und tatsächliche Tick-Last nicht verifiziert.
 
 ## Änderungsprotokoll
 
