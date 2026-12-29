@@ -22,9 +22,14 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `TargetBlockOutline.java`.
+- Prüft Spieler/Welt, Raycast-Typ und gültige Projektion, bevor gezeichnet wird.
+- Nutzt nur HUD-Projektion und `Draw.box`; keine eigene Welt-Vertex-Pipeline oder dauerhafte Ressource.
+- Der Block wird nur markiert, wenn der Block direkt darunter eine nichtleere Kollisionsform besitzt.
+- **Risiko / Testbedarf:** Diese Support-Block-Bedingung unterdrückt absichtlich(?) schwebende bzw. nicht abgestützte Treffer; das tatsächliche gewünschte Verhalten sollte mit Pflanzen, Stufen und nicht-soliden Blöcken geprüft werden.
+- **Status:** Statische Prüfung der kleinen Modulklasse; Renderverhalten nicht verifiziert.
 
 ## Änderungsprotokoll
 
