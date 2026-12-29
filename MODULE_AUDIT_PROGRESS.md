@@ -1,14 +1,26 @@
 # Nightfall module audit progress
 
 Current main inventory snapshot: `2ea57db76db7ee161fe5aefeb22e12cd0241f38a` (2026-12-19).
-A static count of `ModuleManager.init()` on that commit finds **115 distinct registrations**.
-The detailed review ledger below is historical: its 2026-11-21 inventory covered 102 entries (32 fully reviewed, 6 partial, 64 pending). The 13-entry difference has not been reconciled; do not calculate current coverage percentages or treat the old checklist as a complete current inventory until this reconciliation is done.
+A static count of `ModuleManager.init()` on that commit finds **120 distinct registrations**.
+The historical 2026-11-21 ledger accounts for 102 entries (32 previously marked fully reviewed, 6 partial, 64 pending). The remaining **18 current registrations** had no status in that ledger and are now separately inventoried. Historical completion labels have not yet been revalidated against the current main commit.
 
 This file is the shared progress ledger for the scheduled repository audits. Update it only after a module has been checked against registration, settings/defaults, UI/HUD, lifecycle, listeners/resource cleanup, null/boundary handling, logging, threading, performance, compatibility, tests, and documentation. A label-only review is not a full review.
 
+## Current registration reconciliation (2026-12-29)
+
+- Current main commit: `2ea57db76db7ee161fe5aefeb22e12cd0241f38a`.
+- Current registrations: **120**.
+- Historical ledger status: **32** previously full, **6** partial, **64** open.
+- New registrations without an old ledger status: **18**, all still open.
+- The 18 newly inventoried entries are `LogoutSpots`, `EntityEsp2D`, `KillEffect`, `PlayerAura`, `TargetBlockOutline`, `BlockHighlight`, `FakeRain`, `SkyRibbons`, `JumpWave`, `ChinaHat`, `FakeName`, `ItemTimer`, `Favorites`, `Fog`, `WebHit`, `GlassChams`, `AncientDepri` and `BeaconFinder`.
+- Initial documentation records exist for the 17 modules that previously lacked a module page; `FakeRain` already had a page.
+- This is an inventory reconciliation, not a fresh audit. No module was promoted to a new verified status by this count.
+
+See the [complete 120-module inventory](NIGHTFALL/INVENTORY/2026-12-29.md).
+
 ## Static no-op wiring audit (2026-11-21)
 
-- Historical registered-module count in this 2026-11-21 pass: **110**. The current main inventory is 115; this no-op audit has not been rerun against that inventory.
+- Historical registered-module count in this 2026-11-21 pass: **110**. The current main inventory is 120; this no-op audit has not been rerun against that inventory.
 - Confirmed module with no runtime caller in the current source tree: **1 — `GlowESP`**. Its `shouldGlowLocal` / `colorFor` helpers are only defined in `GlowESP.java`; no mixin or renderer invokes them, so the module's outline settings currently have no effect.
 - Confirmed inert sub-feature (not a whole module): `Item Glow → 3D-Kontur`. `ItemGlowMeshRenderer.render()` intentionally returns without drawing because the previous line-mesh path caused render-backend crashes. The 2D/slot glow features remain active.
 - Modules without their own tick/HUD override were cross-checked against their integration points (renderers, mixins, shared helpers, or inherited ESP renderers). No additional definitely-unwired module was found in this pass.
@@ -125,7 +137,7 @@ This file is the shared progress ledger for the scheduled repository audits. Upd
 ## Shared/support code inspected
 - `WaypointManager.java` — invalid JSON entries are now skipped safely (see commit `a66b3e2`).
 - `MapScreen.java`, `Commands.java`, `Storage.java` — Waypoint consumers and data source checked.
-- `Module.java`, `ModuleManager.java` — registration and common lifecycle checked against the historical 102-entry snapshot; current `main` has 115 unique registrations and needs a fresh reconciliation.
+- `Module.java`, `ModuleManager.java` — registration and common lifecycle checked against the historical 102-entry snapshot; current `main` has 120 unique registrations; the new 120-entry inventory is in `NIGHTFALL/INVENTORY/2026-12-29.md`.
 - `GhostSkin.java`, `GhostSkinFeatureRenderer.java` — module registration/settings, own-player and skin-texture guards, alpha clamp, global renderer registration, and matrix push/pop restoration checked; In-Game-Test remains open.
 - `ItemGlow.java`, `ItemGlowRenderer.java`, `HandledScreenAccessor.java`, `nightfall.mixins.json` — hotbar/offhand and handled-inventory render paths, mixin registration, bounds, config-key compatibility and callback lifecycle checked; In-Game-Test remains open. The `Hotbar` toggle also controls offhand.
 - `DebugHud.java`, `ModuleManager.java` — opt-in tick-time diagnostics for AutoShield, ShieldBreaker, AutoPvP, CrystalAura and DTap; fixed-size counters, disabled unless Debug HUD is enabled. Combat execution logic remains out of scope.
