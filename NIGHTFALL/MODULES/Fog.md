@@ -22,9 +22,14 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `Fog.java`.
+- Render-/Umgebungsparameter und Farbanpassung sind über begrenzte Settings konfigurierbar.
+- Die Kamera-/Submersion-Abfrage ist gegen frühe Initialisierungsphasen abgesichert: Renderer und Kamera werden auf `null` geprüft.
+- **Risiko:** `fixedStart` und `fixedEnd` sind getrennt begrenzt, aber die Klasse erzwingt nicht, dass Start kleiner als Ende bleibt. Ungünstige Kombinationen können einen ungültigen Fog-Bereich an den Renderpfad geben.
+- **Nächster Schritt:** Eingaben im UI gegenseitig validieren oder den effektiven Endwert beim Rendern auf mindestens Start plus Mindestabstand begrenzen.
+- **Status:** Statische Prüfung der Modulklasse; Mixin-/Renderverhalten und Dimensionen nicht im Spiel verifiziert.
 
 ## Änderungsprotokoll
 
