@@ -1,13 +1,16 @@
 # Modulindex
 
+> **Inventurwarnung (2026-12-29):** Der aktuelle `main`-Commit `2ea57db76db7ee161fe5aefeb22e12cd0241f38a` enthält 115 eindeutige Registrierungen in `ModuleManager.init()`. Die nachfolgende Liste und ihre Prüfstatus basieren auf einer älteren 102-Einträge-Inventur. Sie ist deshalb nicht vollständig aktuell; fehlende/neue Registrierungen müssen ergänzt und einzeln geprüft werden. Die historischen Statuszahlen sind keine aktuelle Audit-Abdeckung.
+
+
 **Aktueller Inventur-Abgleich:** `c09a4d91fc968b75a3292027ba91beab89385234`  
 **Nutzungsanzeige:** Aktivierungen und aktive Zeit stehen bei jedem Modul im ClickGUI; Details in [`MODULE_USAGE.md`](MODULE_USAGE.md).  
 **Letzte Code-Prüfungen:** `BaseFinder`, `AdvancedWorldOverlay`, `AutoCraftPlanner`, `AutoSmelter`, `DroppedItemNotifier`, `LowHealthWarning`, `CustomCrosshair`, `DebugHud`, `AutoBreed`, `BlockNotifier`, `FavoriteChunk`, `FirstPersonStyle`, `Hats`, `MovementParticles`, `ParticleTrail`, `SkyVisuals`, `BlockESP`, `ChunkEsp`, `ItemEsp`, `StorageEsp`, `EntityEsp`, `PlayerEsp`, `SpawnerEsp`, `AutoFish` und `AutoSign`, `GUITheme`, `FriendManager`, `HitParticles`, `JumpCircles`, `Minimap`, `ModuleList` und `ScannerHud`, `FakeStats`, `GlowESP`, `SafeWalk`, `Step`, `WeaponAnimations`, `WorldLyrics`, `SpotifyLyricsHud`, `AutoFarm` und `LootDropFinder`, `FreeLook`, `Freecam`, `TargetMarker`, `StructureESP`, `OreESP`, `StaffWatch`, `AntiVanishHints` und `SpawnerProtect`, `BoatFly`, `ElytraFly`, `Fly`, `Jesus`, `LongJump`, `NoFall`, `Speed`, `Sprint` und `WaterWalk`, `GhostSkin`, `ItemGlow` (Rendererpfade geprüft; In-Game-Tests offen) (Build-/In-Game-Tests offen)  
 **Quelle:** `src/main/java/dev/nightfall/module/ModuleManager.java`  
 **SHA der Quelle:** `7329859ce075c9708f749f30b00e904fdf523d6b`  
-**Registrierungen:** **102** – jede genau einmal im aktualisierten Audit-Ledger abgebildet.
+**Historische Registrierungen:** **102** im Inventur-Snapshot vom November 2026. Der aktuelle `main`-Stand hat 115; Abgleich offen.
 
-## Prüfstatus
+## Historischer Prüfstatus (102-Einträge-Snapshot)
 
 | Auditstatus | Anzahl | Anteil |
 |---|---:|---:|
