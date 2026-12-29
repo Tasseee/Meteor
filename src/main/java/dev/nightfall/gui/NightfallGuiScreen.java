@@ -669,7 +669,7 @@ public final class NightfallGuiScreen extends class_437 {
       this.panel(ctx, 10 + edge, 9 + edge, side - 8, headerH);
       ctx.method_51433(mc.field_1772, "◒", 24 + edge, 27 + edge, Theme.ACCENT, true);
       ctx.method_51433(mc.field_1772, "NIGHTFALL", 48 + edge, 23 + edge, Theme.TEXT, true);
-      ctx.method_51433(mc.field_1772, "CLIENT / CONTROL CENTER", 49 + edge, 39 + edge, Theme.TEXT_DIM, false);
+      ctx.method_51433(mc.field_1772, "CONTROL PANEL", 49 + edge, 39 + edge, Theme.TEXT_DIM, false);
 
       int statusW = 190;
       int statusX = sw - statusW - 12 - edge;
@@ -789,7 +789,7 @@ public final class NightfallGuiScreen extends class_437 {
       this.panel(ctx, 8 + edge, 8 + edge, sw - 16 - edge * 2, headerH);
       ctx.method_51433(mc.field_1772, "◒", 17 + edge, 19 + edge, Theme.ACCENT, true);
       ctx.method_51433(mc.field_1772, "NIGHTFALL", 37 + edge, 17 + edge, Theme.TEXT, true);
-      ctx.method_51433(mc.field_1772, "CLIENT / CONTROL CENTER", 38 + edge, 31 + edge, Theme.TEXT_DIM, false);
+      ctx.method_51433(mc.field_1772, "CONTROL PANEL", 38 + edge, 31 + edge, Theme.TEXT_DIM, false);
       ctx.method_51433(mc.field_1772, "FPS " + mc.method_47599(), sw - 74 - edge, 23 + edge, Theme.ACCENT, true);
 
       String[] nav = {"Combat", "Movement", "Visuals", "Player", "World", "Misc", "HUD", "Config"};
@@ -919,7 +919,8 @@ public final class NightfallGuiScreen extends class_437 {
 
       int availableBody = Math.max(64, this.field_22790 - y - 25 - 12);
       if (tab.equals("Config")) availableBody = Math.max(availableBody, this.field_22790 - y - 36);
-      if (!tab.equals("Config") && this.field_22789 >= 720 && this.field_22790 >= 400) {
+      boolean secondaryCategory = tab.equals("Movement") || tab.equals("World") || tab.equals("Misc");
+      if (!tab.equals("Config") && !secondaryCategory && this.field_22789 >= 720 && this.field_22790 >= 400) {
          availableBody = Math.min(availableBody, Math.max(82, this.field_22790 / 2 - 48));
       }
       int bodyH = this.pMinimized(tab)
