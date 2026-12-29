@@ -138,7 +138,7 @@ Die folgende alphabetische Tabelle stammt aus dem früheren 102-Einträge-Audit.
 
 ## Neu inventarisierte Registrierungen (Audit offen)
 
-Diese 18 registrierten Module hatten im bisherigen Detail-Ledger noch keinen Prüfstatus. Die 17 zuvor fehlenden Modulakten wurden als Audit-Gerüste angelegt; es fand damit noch keine vollständige Code- oder In-Game-Prüfung statt.
+Diese 18 registrierten Module hatten im bisherigen Detail-Ledger noch keinen Prüfstatus. Für 17 der 18 neu inventarisierten Module wurden statische Modulklassen-Prüfungen in den Modulakten dokumentiert. Das ist keine vollständige Audit- oder In-Game-Freigabe; WebHit blieb wegen seiner Combat-/Raycast-Funktion ausdrücklich außerhalb der Codeprüfung.
 
 | Modul | Modulakte | Status |
 |---|---|---|
