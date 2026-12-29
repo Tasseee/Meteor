@@ -85,6 +85,34 @@ Nicht bestätigte Beobachtungen dürfen nicht als Bugs oder behobene Probleme au
 - **Befund:** Beide Dokumente behandeln 102 historische Einträge. Das Fortschritts-Ledger zählt 32 vollständig / 6 teilweise / 64 offen; der Modulindex zählt 27 / 6 / 69. Fünf Statuszuordnungen unterscheiden sich.
 - **Nächster Schritt:** Die betroffenen Module anhand der benannten Einzelchecklisten und Modulakten abgleichen. Bis dahin sind beide Zusammenfassungen als historisch und nicht abschließend geklärt zu behandeln.
 
+### NF-OPS-0008 – Fog erlaubt widersprüchliche Start-/Endwerte
+
+- **Quelle:** Statische Prüfung von `Fog.java` auf main-Commit `2ea57db76db7ee161fe5aefeb22e12cd0241f38a`.
+- **Status:** Code-Fund; Laufzeitwirkung nicht reproduziert.
+- **Befund:** `fixedStart` und `fixedEnd` werden unabhängig begrenzt, aber ihre Reihenfolge wird nicht erzwungen.
+- **Nächster Schritt:** Gemeinsame Validierung im UI bzw. sichere effektive Renderwerte; danach In-Game-Test der Fog-Modi.
+
+### NF-OPS-0009 – AncientDepri hat kein striktes Scanbudget pro Tick
+
+- **Quelle:** Statische Prüfung von `AncientDepri.java`.
+- **Status:** Performance-Risiko aus dem Code; kein gemessener Lag nachgewiesen.
+- **Befund:** Das Trefferlimit 600 limitiert nicht die Anzahl der gescannten Blockpositionen. Große Suchbereiche werden synchron verarbeitet.
+- **Nächster Schritt:** Scan in begrenzte Arbeitseinheiten pro Tick aufteilen und Profiling unter maximalen Einstellungen durchführen; keine Reichweiten- oder Detektionsausweitung.
+
+### NF-OPS-0010 – KillEffect kann Despawn mit Tod verwechseln
+
+- **Quelle:** Statische Prüfung von `KillEffect.java`.
+- **Status:** Möglicher Fehlalarm; nicht reproduziert.
+- **Befund:** `!isAlive()` wird als Todessignal verwendet; Entity-Despawn/Unload kann dieselbe Abfrage auslösen.
+- **Nächster Schritt:** In einem reinen Anzeige-Regressionstest Tod, Despawn und Chunk-Unload voneinander unterscheiden.
+
+### NF-OPS-0011 – Weitere statische Wartungsbeobachtungen
+
+- **Quelle:** Neue Modulklassen-Prüfungen auf main-Commit `2ea57db76db7ee161fe5aefeb22e12cd0241f38a`.
+- **Status:** Code-Funde, keine reproduzierten Laufzeitfehler.
+- **Befunde:** temporäre Set-Allokation in Favorites; kurzlebig veralteter Cache in ItemTimer; linearer Player-Lookup in GlassChams; mögliche Tracking-Verwechslung in LogoutSpots; Render-/Scan-Profile für SkyRibbons, JumpWave und FakeRain offen.
+- **Nächster Schritt:** Nur nach Messung optimieren; Renderer-/Mixin- und In-Game-Tests dokumentieren.
+
 ## Vorlage für neue Einträge
 
 ID, Modul, Quelle (Nutzerbericht/Code-Fund/Test), Datum, Version/Commit, Beschreibung, Reproduzierbarkeit, Auswirkung, Priorität, Nachweis, nächste Aktion und Abschlussnachweis.
