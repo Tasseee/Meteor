@@ -8,7 +8,7 @@
 **Letzte Code-Prüfungen:** `BaseFinder`, `AdvancedWorldOverlay`, `AutoCraftPlanner`, `AutoSmelter`, `DroppedItemNotifier`, `LowHealthWarning`, `CustomCrosshair`, `DebugHud`, `AutoBreed`, `BlockNotifier`, `FavoriteChunk`, `FirstPersonStyle`, `Hats`, `MovementParticles`, `ParticleTrail`, `SkyVisuals`, `BlockESP`, `ChunkEsp`, `ItemEsp`, `StorageEsp`, `EntityEsp`, `PlayerEsp`, `SpawnerEsp`, `AutoFish` und `AutoSign`, `GUITheme`, `FriendManager`, `HitParticles`, `JumpCircles`, `Minimap`, `ModuleList` und `ScannerHud`, `FakeStats`, `GlowESP`, `SafeWalk`, `Step`, `WeaponAnimations`, `WorldLyrics`, `SpotifyLyricsHud`, `AutoFarm` und `LootDropFinder`, `FreeLook`, `Freecam`, `TargetMarker`, `StructureESP`, `OreESP`, `StaffWatch`, `AntiVanishHints` und `SpawnerProtect`, `BoatFly`, `ElytraFly`, `Fly`, `Jesus`, `LongJump`, `NoFall`, `Speed`, `Sprint` und `WaterWalk`, `GhostSkin`, `ItemGlow` (Rendererpfade geprüft; In-Game-Tests offen) (Build-/In-Game-Tests offen)  
 **Quelle:** `src/main/java/dev/nightfall/module/ModuleManager.java`  
 **SHA der Quelle:** `7329859ce075c9708f749f30b00e904fdf523d6b`  
-**Historische Registrierungen:** **102** im Inventur-Snapshot vom November 2026. Der aktuelle `main`-Stand hat 115; Abgleich offen.
+**Aktuelle Registrierungen:** **120**. Vollständige Liste: [Inventur 2026-12-29](INVENTORY/2026-12-29.md).
 
 ## Historischer Prüfstatus (102-Einträge-Snapshot)
 
@@ -63,7 +63,8 @@ Maßgeblich ist `MODULE_AUDIT_PROGRESS.md`. Ein Code-Review mit offenem Laufzeit
 | [`ElytraFly`](MODULES/ElytraFly.md) | `src/main/java/dev/nightfall/modules/ElytraFly.java` | Code geprüft; Laufzeittest offen |
 | [`EntityEsp`](MODULES/EntityEsp.md) | `src/main/java/dev/nightfall/modules/EntityEsp.java` | Code geprüft; Laufzeittest offen |
 | [`FakeBases`](MODULES/FakeBases.md) | `src/main/java/dev/nightfall/modules/FakeBases.java` | Vollständig geprüft |
-| [`FakeLag`](MODULES/FakeLag.md) | `src/main/java/dev/nightfall/modules/FakeLag.java` | Teilweise geprüft |\n| [`FakeRain`](MODULES/FakeRain.md) | `src/main/java/dev/nightfall/modules/FakeRain.java` | Code erstellt; Build-/In-Game-Test offen |
+| [`FakeLag`](MODULES/FakeLag.md) | `src/main/java/dev/nightfall/modules/FakeLag.java` | Teilweise geprüft |
+| [`FakeRain`](MODULES/FakeRain.md) | `src/main/java/dev/nightfall/modules/FakeRain.java` | Code erstellt; Build-/In-Game-Test offen |
 | [`FakeStats`](MODULES/FakeStats.md) | `src/main/java/dev/nightfall/modules/FakeStats.java` | Code geprüft; Laufzeittest offen |
 | [`FavoriteChunk`](MODULES/FavoriteChunk.md) | `src/main/java/dev/nightfall/modules/FavoriteChunk.java` | Code geprüft; Laufzeittest offen |
 | [`FirstPersonStyle`](MODULES/FirstPersonStyle.md) | `src/main/java/dev/nightfall/modules/FirstPersonStyle.java` | Code geprüft; Laufzeittest offen |
@@ -127,6 +128,33 @@ Maßgeblich ist `MODULE_AUDIT_PROGRESS.md`. Ein Code-Review mit offenem Laufzeit
 | [`Waypoints`](MODULES/Waypoints.md) | `src/main/java/dev/nightfall/modules/Waypoints.java` | Vollständig geprüft |
 | [`WeaponAnimations`](MODULES/WeaponAnimations.md) | `src/main/java/dev/nightfall/modules/WeaponAnimations.java` | Code geprüft; Laufzeittest offen |
 | [`WorldLyrics`](MODULES/WorldLyrics.md) | `src/main/java/dev/nightfall/modules/WorldLyrics.java` | Code geprüft; Laufzeittest offen |
+
+## Neu inventarisierte Registrierungen (Audit offen)
+
+Diese 18 registrierten Module hatten im bisherigen Detail-Ledger noch keinen Prüfstatus. Die 17 zuvor fehlenden Modulakten wurden als Audit-Gerüste angelegt; es fand damit noch keine vollständige Code- oder In-Game-Prüfung statt.
+
+| Modul | Modulakte | Status |
+|---|---|---|
+| LogoutSpots | [LogoutSpots.md](MODULES/LogoutSpots.md) | Audit offen |
+| EntityEsp2D | [EntityEsp2D.md](MODULES/EntityEsp2D.md) | Audit offen |
+| KillEffect | [KillEffect.md](MODULES/KillEffect.md) | Audit offen |
+| PlayerAura | [PlayerAura.md](MODULES/PlayerAura.md) | Audit offen |
+| TargetBlockOutline | [TargetBlockOutline.md](MODULES/TargetBlockOutline.md) | Audit offen |
+| BlockHighlight | [BlockHighlight.md](MODULES/BlockHighlight.md) | Audit offen |
+| FakeRain | [FakeRain.md](MODULES/FakeRain.md) | Inventarisiert; Audit offen |
+| SkyRibbons | [SkyRibbons.md](MODULES/SkyRibbons.md) | Audit offen |
+| JumpWave | [JumpWave.md](MODULES/JumpWave.md) | Audit offen |
+| ChinaHat | [ChinaHat.md](MODULES/ChinaHat.md) | Audit offen |
+| FakeName | [FakeName.md](MODULES/FakeName.md) | Audit offen |
+| ItemTimer | [ItemTimer.md](MODULES/ItemTimer.md) | Audit offen |
+| Favorites | [Favorites.md](MODULES/Favorites.md) | Audit offen |
+| Fog | [Fog.md](MODULES/Fog.md) | Audit offen |
+| WebHit | [WebHit.md](MODULES/WebHit.md) | Audit offen |
+| GlassChams | [GlassChams.md](MODULES/GlassChams.md) | Audit offen |
+| AncientDepri | [AncientDepri.md](MODULES/AncientDepri.md) | Audit offen |
+| BeaconFinder | [BeaconFinder.md](MODULES/BeaconFinder.md) | Audit offen |
+
+Die historischen Prozentwerte oben beziehen sich weiterhin nur auf die frühere 102-Einträge-Inventur und dürfen nicht auf die aktuelle Gesamtzahl übertragen werden.
 
 ## Legende
 
