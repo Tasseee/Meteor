@@ -14,9 +14,18 @@ This file is the shared progress ledger for the scheduled repository audits. Upd
 - New registrations without an old ledger status: **18**, all still open.
 - The 18 newly inventoried entries are `LogoutSpots`, `EntityEsp2D`, `KillEffect`, `PlayerAura`, `TargetBlockOutline`, `BlockHighlight`, `FakeRain`, `SkyRibbons`, `JumpWave`, `ChinaHat`, `FakeName`, `ItemTimer`, `Favorites`, `Fog`, `WebHit`, `GlassChams`, `AncientDepri` and `BeaconFinder`.
 - Initial documentation records exist for the 17 modules that previously lacked a module page; `FakeRain` already had a page.
-- This is an inventory reconciliation, not a fresh audit. No module was promoted to a new verified status by this count.
+- This is an inventory reconciliation, not a complete audit. Static module-class notes have since been added for 17 of the 18 new entries; `WebHit` is deliberately excluded from combat/raycast review. No module was promoted to a fully verified status.
 
 See the [complete 120-module inventory](NIGHTFALL/INVENTORY/2026-12-29.md).
+
+### Static review of the 18 previously untracked registrations (2026-12-29)
+
+- **17 module-class reviews recorded:** LogoutSpots, EntityEsp2D, KillEffect, PlayerAura, TargetBlockOutline, BlockHighlight, FakeRain, SkyRibbons, JumpWave, ChinaHat, FakeName, ItemTimer, Favorites, Fog, GlassChams, AncientDepri and BeaconFinder.
+- **WebHit:** registration/category only; raycast/combat behavior is outside this review.
+- **Not yet complete:** shared renderer/mixin/base-class paths, broader regression tests and in-game behavior.
+- **No full-audit status changed** as a result of these static inspections.
+- Notable issues for follow-up: Fog start/end value ordering; AncientDepri's lack of a strict per-tick scan budget; KillEffect's possible despawn-vs-death ambiguity; cache/allocation/performance checks for Favorites, ItemTimer, GlassChams, SkyRibbons and JumpWave.
+
 
 - **Historical count conflict:** this ledger lists 32 full / 6 partial / 64 pending; the historical `NIGHTFALL/MODULE_INDEX.md` summary lists 27 full / 6 partial / 69 open for the same 102 entries. Five status assignments differ. The named checklist entries are preserved, but the five differences must be reconciled before reporting a single historical coverage percentage.
 
