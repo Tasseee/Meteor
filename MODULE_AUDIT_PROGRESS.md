@@ -18,6 +18,8 @@ This file is the shared progress ledger for the scheduled repository audits. Upd
 
 See the [complete 120-module inventory](NIGHTFALL/INVENTORY/2026-12-29.md).
 
+- **Historical count conflict:** this ledger lists 32 full / 6 partial / 64 pending; the historical `NIGHTFALL/MODULE_INDEX.md` summary lists 27 full / 6 partial / 69 open for the same 102 entries. Five status assignments differ. The named checklist entries are preserved, but the five differences must be reconciled before reporting a single historical coverage percentage.
+
 ## Static no-op wiring audit (2026-11-21)
 
 - Historical registered-module count in this 2026-11-21 pass: **110**. The current main inventory is 120; this no-op audit has not been rerun against that inventory.
