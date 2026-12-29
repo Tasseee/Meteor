@@ -22,9 +22,15 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `LogoutSpots.java`, aktuelle main-Inventur.
+- Nullprüfungen für Spieler, Welt, Netzwerkverbindung, Player-List-Einträge und Profile sind vorhanden.
+- Die Player-List-Entfernung wartet 400 ms; der Fallback für lokal geladene, nicht gelistete Spieler wartet 1.200 ms und begrenzt die Reichweite auf höchstens den kleineren konfigurierten Wert.
+- Markerzahl ist konfigurierbar und begrenzt (maximal 128); alte Positionsdaten und Marker werden zeitbasiert entfernt.
+- Disable und Weltwechsel leeren die Tracking-Maps und Marker.
+- **Risiko / Testbedarf:** Entity-Unload oder Tracking-Verlust kann weiterhin wie ein Logout aussehen. Der Fallback reduziert, eliminiert diese Verwechslung aber nicht. In-Game-Test für Chunk-/Entity-Unloads fehlt.
+- **Status:** Statische Prüfung der Modulklasse; Renderer-/Serververhalten nicht verifiziert.
 
 ## Änderungsprotokoll
 
