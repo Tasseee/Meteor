@@ -10,7 +10,7 @@ Die Datei wird nach jedem erfolgreichen Build von `main` aktualisiert. Verwende 
 
 ## Version und Anforderungen
 
-- Aktuelle Quellversion: 0.5.20
+- Aktuelle Quellversion: 0.5.21
 - Minecraft: 1.21.11
 - Mod-Loader: Fabric Loader >= 0.18.1
 - Java: >= 21
@@ -26,6 +26,8 @@ Die Datei wird nach jedem erfolgreichen Build von `main` aktualisiert. Verwende 
 
 SeedCrackerX ist bereits in der JAR enthalten und muss nicht separat installiert werden.
 
-## Builds
+## Builds und Tests
 
 Jeder erfolgreiche Build auf `main` veröffentlicht einen neuen GitHub-Release. Pull Requests und Feature-Branches werden gebaut und geprüft, aber nicht als neuester Release veröffentlicht.
+
+Der Build führt auch die vorhandenen JUnit-Tests und eine Versionskonsistenzprüfung aus. Lokal kann das Projekt mit Gradle 9.2.0 über `gradle clean build --no-daemon` gebaut werden. Ein Gradle-Wrapper ist derzeit noch nicht enthalten.
