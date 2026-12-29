@@ -22,9 +22,14 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `AncientDepri.java`.
+- Die Beschreibung und die Implementierung begrenzen die Suche auf geladene Chunks; es werden keine Chunks erzwungen oder nachgeladen.
+- Reichweite ist auf 8–64 Blöcke begrenzt; der Scan läuft zeitgesteuert, die Trefferliste ist auf 600 Einträge begrenzt und Veins über acht Blöcke werden verworfen.
+- Weltwechsel und Disable leeren die Trefferliste; Weltgrenzen werden bei der Y-Suche berücksichtigt.
+- **Wichtiges Performance-Risiko:** Das 600er-Limit begrenzt nur die Anzahl gespeicherter Treffer, nicht die Anzahl geprüfter Blockpositionen. Bei maximaler Reichweite kann die verschachtelte X/Z/Y-Schleife einen großen Teil des geladenen Volumens in einem Tick-Durchlauf abfragen. Ein striktes Arbeitsbudget pro Tick bzw. ein inkrementeller Scan wäre für Stabilität sinnvoll; Reichweite oder Erkennung sollen dafür nicht erweitert werden.
+- **Status:** Statische Prüfung der Modulklasse; Messung bei maximaler Reichweite und großen geladenen Bereichen offen.
 
 ## Änderungsprotokoll
 
