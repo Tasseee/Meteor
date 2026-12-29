@@ -1,0 +1,12 @@
+# Gradle
+.gradle/
+build/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Local run data and generated outputs
+/run/
+/out/
