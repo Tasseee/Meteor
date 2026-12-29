@@ -34,6 +34,50 @@ Nicht bestätigte Beobachtungen dürfen nicht als Bugs oder behobene Probleme au
 - **Noch unklar:** Was genau als gezählte Basis gilt und welche Bedingungen/Version/Einstellungen galten.
 - **Nächster Schritt:** Nur das berichtete Ergebnis und die Bedeutung der Zählung dokumentieren; keine Umgehung von Server-Schutz oder Optimierung zum Aufspüren geschützter Inhalte.
 
+## Repository- und Wartungsthemen
+
+### NF-OPS-0001 – Branches `main` und Nightfall-Feature-Branch sind divergiert
+
+- **Quelle:** GitHub-Compare am 2026-12-29.
+- **Status:** Bestätigter Repository-Befund; Integrationsentscheidung offen.
+- **Befund:** `main` und `feature/nightfall-module-overhaul-final-20261219` waren 408 Commits voraus bzw. 40 Commits zurück und haben unterschiedliche Modulbestände. Die Branches dürfen nicht blind zusammengeführt werden.
+- **Nächster Schritt:** Eine kanonische Basis festlegen, Änderungen nach Themen gruppieren und Konflikte/entfernte Module einzeln prüfen.
+
+### NF-OPS-0002 – Dekompilierte/intermediäre Quelltexte
+
+- **Quelle:** `HINWEIS.txt` und `build.gradle`.
+- **Status:** Bestätigter Code-/Dokumentationsbefund.
+- **Befund:** Ein Teil der Quellen ist dekompiliert und verwendet Minecraft-Intermediary-Bezeichner wie `class_####` und `method_####`.
+- **Nächster Schritt:** Originalquellen bzw. nachvollziehbare Mapping-Herkunft sichern und eine getrennte Remapping-Migration mit Build-Vergleich planen. Keine globale automatische Umbenennung ohne vollständige Kompilierungs- und Laufzeittests.
+
+### NF-OPS-0003 – Audit-Inventur ist älter als der aktuelle Modulbestand
+
+- **Quelle:** Statischer Abgleich von `ModuleManager.init()` mit dem Audit-Ledger.
+- **Status:** Bestätigter Dokumentationsfehler.
+- **Befund:** Der aktuelle `main`-Stand hat 115 Registrierungen; detaillierte Auditlisten zählen ältere Inventuren mit 101/102 Einträgen.
+- **Nächster Schritt:** Die Liste der 115 Registrierungen exportieren, fehlende Einträge ergänzen und jeden Prüfstatus erst nach Code- und ggf. Laufzeittest vergeben.
+
+### NF-OPS-0004 – Große GUI-/Utility-Klassen
+
+- **Quelle:** Statische Quellcodezählung.
+- **Status:** Wartungsbeobachtung, kein bestätigter Laufzeitfehler.
+- **Befund:** `NightfallGuiScreen.java` (ca. 1.587 Zeilen), `BaseFinder.java` (ca. 1.399 Zeilen) und `AutoPvp.java` (ca. 951 Zeilen) sind umfangreich.
+- **Nächster Schritt:** Zunächst risikoarme UI-/Darstellungsbereiche in kleine Komponenten aufteilen. Bestehende Spiel- und Combat-Abläufe bleiben unverändert.
+
+### NF-OPS-0005 – Projektlizenz nicht festgelegt
+
+- **Quelle:** Repository-Stammverzeichnis und eingebettete Drittanbieter-Lizenz.
+- **Status:** Entscheidung des Projektinhabers erforderlich.
+- **Befund:** Eine eigene Projektlizenz auf Repository-Ebene wurde nicht gefunden. Die MIT-Lizenzdatei von SeedCrackerX gilt nicht automatisch für Nightfall.
+- **Nächster Schritt:** Lizenz und Rechteinhaberschaft für den eigenen Code sowie Drittanbieterbestandteile klären. Keine Lizenz ohne ausdrückliche Entscheidung hinzufügen.
+
+### NF-OPS-0006 – Gradle-Wrapper fehlt
+
+- **Quelle:** Repository-Dateibaum.
+- **Status:** Bestätigter Wartungsbefund.
+- **Befund:** `gradlew`, `gradlew.bat` und `gradle/wrapper/gradle-wrapper.jar` sind nicht vorhanden; Builds hängen von einer separat installierten Gradle-Version ab.
+- **Nächster Schritt:** Den offiziellen Wrapper mit Gradle 9.2.0 erzeugen, die Wrapper-JAR-Prüfsumme prüfen und danach CI auf `./gradlew` umstellen.
+
 ## Vorlage für neue Einträge
 
 ID, Modul, Quelle (Nutzerbericht/Code-Fund/Test), Datum, Version/Commit, Beschreibung, Reproduzierbarkeit, Auswirkung, Priorität, Nachweis, nächste Aktion und Abschlussnachweis.
