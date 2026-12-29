@@ -669,7 +669,7 @@ public final class NightfallGuiScreen extends class_437 {
       this.panel(ctx, 10 + edge, 9 + edge, side - 8, headerH);
       ctx.method_51433(mc.field_1772, "◒", 24 + edge, 27 + edge, Theme.ACCENT, true);
       ctx.method_51433(mc.field_1772, "NIGHTFALL", 48 + edge, 23 + edge, Theme.TEXT, true);
-      ctx.method_51433(mc.field_1772, "PREMIUM CLIENT", 49 + edge, 39 + edge, Theme.TEXT_DIM, false);
+      ctx.method_51433(mc.field_1772, "CLIENT / CONTROL CENTER", 49 + edge, 39 + edge, Theme.TEXT_DIM, false);
 
       int statusW = 190;
       int statusX = sw - statusW - 12 - edge;
@@ -693,20 +693,36 @@ public final class NightfallGuiScreen extends class_437 {
          ctx.method_51433(mc.field_1772, icon(tab), 23 + edge, ny + 10, Theme.ACCENT, true);
          ctx.method_51433(mc.field_1772, tab, 49 + edge, ny + 10, active ? Theme.TEXT : Theme.TEXT_DIM, true);
          if (click && over) {
-            this.activeTab = tab;
-            this.tabChangedAt = System.nanoTime();
+            if (!this.activeTab.equals(tab)) {
+               this.activeTab = tab;
+               this.tabChangedAt = System.nanoTime();
+               this.scroll = 0;
+               this.configScroll = 0;
+            }
             click = false;
          }
       }
 
       int profileY = sh - 57 - edge;
       this.panel(ctx, 12 + edge, profileY, side - 20, 45);
-      ctx.method_51433(mc.field_1772, "FW", 22 + edge, profileY + 12, Theme.ACCENT, true);
-      ctx.method_51433(mc.field_1772, "Finni0512", 49 + edge, profileY + 10, Theme.TEXT, true);
-      ctx.method_51433(mc.field_1772, "Premium", 49 + edge, profileY + 25, Theme.ACCENT, false);
+      String profileName = mc.field_1724 == null ? "Player" : mc.field_1724.method_5477().getString();
+      String profileShort = profileName.length() > 10 ? profileName.substring(0, 9) + "…" : profileName;
+      String profileInitials = profileName.isBlank()
+         ? "NF"
+         : profileName.substring(0, Math.min(2, profileName.length())).toUpperCase(Locale.ROOT);
+      ctx.method_51433(mc.field_1772, profileInitials, 22 + edge, profileY + 12, Theme.ACCENT, true);
+      ctx.method_51433(mc.field_1772, profileShort, 49 + edge, profileY + 10, Theme.TEXT, true);
+      ctx.method_51433(mc.field_1772, "LOCAL PROFILE", 49 + edge, profileY + 25, Theme.ACCENT, false);
 
       if (this.activeTab.equals("Config")) {
          this.drawAnimatedWindow(ctx, "Config", x1, topY, Math.max(260, sw - x1 - 18), mx, my, click, rightClick, mc, true);
+      } else if (!this.activeTab.equals("Combat")
+         && !this.activeTab.equals("Visuals")
+         && !this.activeTab.equals("Player")
+         && !this.activeTab.equals("HUD")) {
+         // Render secondary categories in a full-width panel so every sidebar
+         // destination has a visible content area on large screens.
+         this.drawAnimatedWindow(ctx, this.activeTab, x1, topY, Math.max(260, sw - x1 - 18), mx, my, click, rightClick, mc, true);
       } else {
          String[] visibleTabs = {"Combat", "Visuals", "Player", "HUD"};
          int[] xs = {x1, x2, x1, x2};
@@ -773,7 +789,7 @@ public final class NightfallGuiScreen extends class_437 {
       this.panel(ctx, 8 + edge, 8 + edge, sw - 16 - edge * 2, headerH);
       ctx.method_51433(mc.field_1772, "◒", 17 + edge, 19 + edge, Theme.ACCENT, true);
       ctx.method_51433(mc.field_1772, "NIGHTFALL", 37 + edge, 17 + edge, Theme.TEXT, true);
-      ctx.method_51433(mc.field_1772, "PREMIUM CLIENT", 38 + edge, 31 + edge, Theme.TEXT_DIM, false);
+      ctx.method_51433(mc.field_1772, "CLIENT / CONTROL CENTER", 38 + edge, 31 + edge, Theme.TEXT_DIM, false);
       ctx.method_51433(mc.field_1772, "FPS " + mc.method_47599(), sw - 74 - edge, 23 + edge, Theme.ACCENT, true);
 
       String[] nav = {"Combat", "Movement", "Visuals", "Player", "World", "Misc", "HUD", "Config"};
@@ -793,17 +809,22 @@ public final class NightfallGuiScreen extends class_437 {
          String label = tab.length() > 9 ? tab.substring(0, 8) : tab;
          ctx.method_51433(mc.field_1772, label, 15, ny + Math.max(4, (navStep - 8) / 2), active ? Theme.TEXT : Theme.TEXT_DIM, true);
          if (click && over) {
-            this.activeTab = tab;
-            this.tabChangedAt = System.nanoTime();
-            this.scroll = 0;
+            if (!this.activeTab.equals(tab)) {
+               this.activeTab = tab;
+               this.tabChangedAt = System.nanoTime();
+               this.scroll = 0;
+               this.configScroll = 0;
+            }
             click = false;
          }
       }
 
       int profileY = Math.max(navY + nav.length * navStep + 3, sh - 31);
       if (profileY + 25 < sh) {
-         ctx.method_51433(mc.field_1772, "Finni0512", 10, profileY, Theme.TEXT, true);
-         ctx.method_51433(mc.field_1772, "Premium", 10, profileY + 12, Theme.ACCENT, false);
+         String profileName = mc.field_1724 == null ? "Player" : mc.field_1724.method_5477().getString();
+         String profileShort = profileName.length() > 10 ? profileName.substring(0, 9) + "…" : profileName;
+         ctx.method_51433(mc.field_1772, profileShort, 10, profileY, Theme.TEXT, true);
+         ctx.method_51433(mc.field_1772, "LOCAL PROFILE", 10, profileY + 12, Theme.ACCENT, false);
       }
 
       int panelX = side + 8 + edge;
