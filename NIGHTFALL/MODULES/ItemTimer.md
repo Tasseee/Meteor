@@ -22,9 +22,14 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `ItemTimer.java`.
+- Cache wird alle fünf Ticks erneuert; Reichweite, Despawn-Alter und maximale Anzeigezahl sind begrenzt.
+- Cache-Obergrenze liegt bei höchstens 600 Einträgen; die HUD-Ausgabe wird zusätzlich auf den eingestellten Maximalwert (höchstens 150) begrenzt.
+- Disable, Weltwechsel und fehlende Spieler-/Weltreferenzen leeren den Cache.
+- **Kleiner Aktualitätsrandfall:** Zwischen zwei Cache-Erneuerungen kann ein aufgesammeltes oder verschwundenes Item noch bis zu vier Ticks als alter Cache-Eintrag bestehen. Der Renderer prüft Alter und Reichweite erneut, aber nicht explizit, ob das Entity noch in der Welt enthalten ist.
+- **Status:** Statische Prüfung der Modulklasse; In-Game-Profiling mit vielen Items offen.
 
 ## Änderungsprotokoll
 
