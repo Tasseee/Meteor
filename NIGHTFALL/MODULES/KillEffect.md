@@ -22,9 +22,14 @@ Diese Akte ist zunächst ein Dokumentationsgerüst. Sie enthält noch keine best
 - [ ] In-Game-Test mit Version, Commit und Bedingungen dokumentiert
 - [ ] Modulindex und Audit-Ledger aktualisiert
 
-## Befunde
+## Statische Codeprüfung (2026-12-29)
 
-Noch keine Code-Funde dokumentiert. Nicht geprüft ist nicht gleich fehlerfrei.
+- **Quelle:** `KillEffect.java`; Kategorie und Beschreibung kennzeichnen das Feature als visuellen Effekt.
+- Enable, Disable und Weltwechsel setzen Effektliste und Zielreferenz zurück.
+- Effektlebensdauer und maximale Effektzahl sind begrenzt; die Liste wird nach Ablauf bereinigt.
+- **Beobachtetes Risiko:** Die Erkennung behandelt sowohl Lebenspunkte <= 0 als auch `!isAlive()` als Tod. Ein Entity-Unload/Despawn kann daher unter Umständen einen visuellen Kill-Effekt auslösen, ohne dass ein Kill bestätigt wurde.
+- **Nächster Test:** Target-Despawn, Chunk-Unload und Weltwechsel getrennt vom tatsächlichen Tod testen. Keine Änderung an Angriffs-/Zielausführung vorgenommen.
+- **Status:** Statische Prüfung der Anzeige-/Effektklasse; In-Game-Verifikation offen.
 
 ## Änderungsprotokoll
 
